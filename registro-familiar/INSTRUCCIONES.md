@@ -46,6 +46,54 @@ En la hoja **Familia**, una fila por persona: Nombre, Mail y **SI** en "Recibe m
 
 Para que la familia también abra la planilla directo, compartila desde Drive con permiso de **Lector**.
 
+## 7. Avisos al celular y al reloj (versión 10)
+Con esto, cada vez que Juane registra algo, los celulares de la familia reciben una notificación con la glicemia, la tendencia y las insulinas, **aunque MIDOSIS esté cerrada**. Si el celular le pasa las notificaciones al reloj, también llegan al reloj. En una hipoglicemia llega un aviso con la hora en que hay que volver a medir y, a los 15 minutos, otro aviso de "Pasaron 15 minutos". Si MIDOSIS está abierta, además corre la cuenta en pantalla y suena la alarma.
+
+Los avisos los manda **Firebase** (de Google, gratis). Se configura una sola vez, desde la compu:
+
+**7.1 Crear el proyecto**
+1. Entrá a https://console.firebase.google.com con la cuenta de Google del usuario principal.
+2. **Crear un proyecto** → nombre **MIDOSIS** → Google Analytics: **no hace falta** → Crear.
+
+**7.2 Registrar la app web** → `FIREBASE_WEB`
+1. En la página del proyecto, tocá el ícono **Web** (`</>`) para agregar una app. Apodo: **MIDOSIS**. No marques Hosting. **Registrar app**.
+2. Aparece un bloque `const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };`.
+3. Copiá **desde la llave `{` hasta la llave `}`** y pegalo en el script en lugar del `null` de `FIREBASE_WEB`:
+   `var FIREBASE_WEB = { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." };`
+
+**7.3 Clave de los avisos web** → `FIREBASE_VAPID`
+1. Engranaje (arriba a la izquierda) → **Configuración del proyecto** → pestaña **Cloud Messaging**.
+2. Fijate que **API de Firebase Cloud Messaging (V1)** diga **Habilitada**.
+3. Abajo, en **Configuración web → Certificados push web**, tocá **Generar par de claves**.
+4. Copiá la clave (empieza con `B`, es larga) y pegala entre comillas: `var FIREBASE_VAPID = 'BEx...';`
+
+**7.4 Permiso para mandar avisos** → `FIREBASE_CUENTA`
+1. **Configuración del proyecto** → pestaña **Cuentas de servicio** → **Generar nueva clave privada** → **Generar clave**. Se descarga un archivo `.json`.
+2. Abrilo con un editor de texto (TextEdit), copiá **todo** (desde `{` hasta `}`) y pegalo en lugar del `null`: `var FIREBASE_CUENTA = { "type": "service_account", ... };`
+3. Ese archivo es una llave: no lo mandes por mail ni lo subas a GitHub. Después de pegarlo, podés borrarlo de Descargas.
+
+**7.5 Publicar**
+1. Guardá el script (disquete).
+2. Elegí la función **configurar** → **Ejecutar**. Google pide permisos nuevos (conectarse a servicios externos y usar temporizadores): **Permitir**. Se crea la hoja **Avisos**.
+3. **Implementar → Administrar implementaciones** → lápiz → Versión: **Nueva versión** → Implementar.
+
+**7.6 En cada celular de la familia**
+1. MIDOSIS → Personalizar → **Registro familiar** → **Familia (solo lectura)** (dirección + clave de lectura, como en el paso 6).
+2. En **Avisos en este celular**: escribí el nombre (por ejemplo *Mamá*) → **Activar avisos** → cuando el celular pregunte, **Permitir** notificaciones.
+3. Tocá **Mandar aviso de prueba**: tiene que llegar en unos segundos. En la planilla, la hoja **Avisos** muestra cada celular anotado.
+4. iPhone: los avisos solo funcionan con MIDOSIS **instalada en la pantalla de inicio** (Compartir → Agregar a pantalla de inicio) y abierta desde ese ícono.
+
+**7.7 Que suene fuerte y llegue al reloj**
+- **Android**: Ajustes → Aplicaciones → MIDOSIS (o Chrome) → Notificaciones → permitidas, con sonido y ventana emergente. Si usan "No molestar", agreguen MIDOSIS como excepción. En Samsung, sacá MIDOSIS/Chrome de "Optimizar batería" para que no se demoren.
+- **Galaxy Watch**: app **Galaxy Wearable** → Notificaciones → activá MIDOSIS (o Chrome).
+- **Reloj con Wear OS / Pixel Watch**: app del reloj en el celular → Notificaciones → que no esté bloqueada MIDOSIS/Chrome.
+- **Apple Watch**: con MIDOSIS instalada en el iPhone y sus notificaciones activadas, el reloj las repite solo.
+
+**Cómo funciona el aviso de los 15 minutos de HIPO:** lo manda el celular de Juane cuando termina su cuenta. Si ese celular no lo pudo mandar (por ejemplo, MIDOSIS quedó en segundo plano), lo manda la planilla con un temporizador de Google, que puede demorarse unos minutos. Con MIDOSIS abierta en el celular de la familia, la cuenta y la alarma son exactas. Con MIDOSIS cerrada, lo que suena es la notificación del celular: con el sonido de notificación, no con la alarma larga.
+
+## Actualizar a la versión 10 (si ya tenías el script instalado)
+Igual que para la versión 9 (abajo): pegá el `Codigo.gs` nuevo, volvé a poner **tus dos claves**, completá los datos de Firebase (paso 7), ejecutá **configurar** y publicá **Nueva versión**. La hoja Registro suma sola la columna **Carbohidratos (g)**.
+
 ## Actualizar a la versión 9 (si ya tenías el script instalado)
 1. Abrí la planilla → **Extensiones → Apps Script**.
 2. Copiá tus dos claves (`CLAVE_ESCRITURA` y `CLAVE_LECTURA`) a un costado.
@@ -55,14 +103,15 @@ Para que la familia también abra la planilla directo, compartila desde Drive co
 
 ## Cómo funciona
 - **Sin internet:** la dosis queda guardada en el teléfono como "pendiente" y se envía sola cuando vuelve la conexión. Nunca se duplica: cada dosis tiene un código único.
-- **Qué se guarda:** fecha, hora, momento, glicemia, tendencia (↑ ↗ → ↘ ↓), NPH, RAPI (bolo, corrección y total), si fue fuera de horario, y el tipo de registro:
+- **Qué se guarda:** fecha, hora, momento, glicemia, tendencia (↑ ↗ → ↘ ↓), carbohidratos (g), NPH, RAPI (por carbohidratos —columna "RAPI bolo"—, corrección y total), si fue fuera de horario, y el tipo de registro:
   - **Dosis** (como siempre).
   - **HIPO**: cada paso de una hipoglicemia (Primera ingesta, Segunda ingesta, Ya está bien, Control: todavía no está bien). La fila queda **en rojo**. También queda en rojo cualquier registro con glicemia menor a 70.
   - **Colación**: qué comió (columna Detalle) y la glicemia.
   - **Cambio de dosis**: qué se cambió y quién (Juane o Mamá/Papá).
 - **Mails:** uno por registro. Asunto tipo `MIDOSIS · Desayuno 08:15 · NPH 12 U · RAPI 5 U`. En las hipoglicemias (y glicemias menores a 70) el mail arranca con **HIPO** grande en rojo y el asunto dice `MIDOSIS · HIPO · …`. Si la glicemia es mayor a 400, el mail lo destaca. Google permite unos 100 mails por día en una cuenta común.
 - **CSV:** en la planilla, Archivo → Descargar → Valores separados por comas (.csv).
-- **Lo que no se envía:** las tomas en 0 U (por ejemplo, Fuera de hora con glicemia menor a 180) no se registran.
+- **Lo que no se envía:** Fuera de hora con 0 U (glicemia menor a 180) no se registra. Una comida con 0 U sí se registra, para que quede qué comió.
+- **Ajustes compartidos:** cada vez que se cambian dosis, relación de carbohidratos o corrección en el celular de Juane, quedan publicados en la planilla y los celulares de la familia muestran las mismas tablas.
 
 ## Si cambiás el script más adelante
 Implementar → **Administrar implementaciones** → lápiz → Versión: **Nueva versión** → Implementar. Así la dirección no cambia y los teléfonos siguen funcionando.

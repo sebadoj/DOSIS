@@ -1,5 +1,5 @@
-/* MIDOSIS: service worker. Guarda la app para que abra sin internet. */
-const VERSION = 'midosis-v9';
+/* MIDOSIS: service worker. Guarda la app para que abra sin internet y muestra los avisos de la familia. */
+const VERSION = 'midosis-v10';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ const ARCHIVOS = [
   './fonts/sora-latin-wght-normal.woff2',
   './fonts/dm-sans-latin-wght-normal.woff2',
   './fonts/fraunces-latin-wght-normal.woff2',
-  './fonts/jetbrains-mono-latin-wght-normal.woff2'
+  './fonts/jetbrains-mono-latin-wght-normal.woff2',
+  './vendor/firebase-app-compat.js',
+  './vendor/firebase-messaging-compat.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -33,6 +35,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // Datos (cualquier pedido con parámetros, como la planilla) nunca salen de la caché
+  if (url.search) return;
 
   // Páginas: primero red (para recibir actualizaciones), si no hay internet usa lo guardado
   if (req.mode === 'navigate') {
@@ -55,5 +59,48 @@ self.addEventListener('fetch', (e) => {
       caches.open(VERSION).then((c) => c.put(req, copia));
       return res;
     }))
+  );
+});
+
+/* ---------- Avisos (Firebase Cloud Messaging, mensajes de datos) ---------- */
+// Arma el aviso a partir de los datos que manda la planilla. Se prueba aparte, sin navegador.
+function armarAviso(raw) {
+  let d = {};
+  if (raw && typeof raw === 'object') d = (raw.data && typeof raw.data === 'object') ? raw.data : (raw.notification || raw);
+  const hipo = d.hipo === '1' || d.tipo === 'hipo' || d.tipo === 'hipo15';
+  return {
+    titulo: String(d.titulo || d.title || 'MIDOSIS'),
+    opciones: {
+      body: String(d.cuerpo || d.body || 'Hay un registro nuevo.'),
+      icon: 'icons/icon-192.png',
+      badge: 'icons/favicon-32.png',
+      tag: String(d.tag || 'midosis'),
+      renotify: true,
+      requireInteraction: hipo,
+      vibrate: hipo ? [900, 250, 900, 250, 900, 250, 1500] : [300, 120, 300],
+      timestamp: Date.now(),
+      data: { url: './', d: d }
+    },
+    datos: d
+  };
+}
+
+self.addEventListener('push', (e) => {
+  let raw = {};
+  try { raw = e.data ? e.data.json() : {}; } catch (err) { raw = { data: { cuerpo: e.data ? e.data.text() : '' } }; }
+  const a = armarAviso(raw);
+  // Primero se muestra el aviso; después, si MIDOSIS está abierta, se actualiza al instante (y arranca la cuenta de HIPO)
+  const avisar = (mostrado) => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((cs) => cs.forEach((c) => c.postMessage({ midosis: 'aviso', datos: a.datos, mostrado: mostrado === true, error: mostrado === true ? '' : String(mostrado) })));
+  e.waitUntil(self.registration.showNotification(a.titulo, a.opciones).then(() => avisar(true), (err) => avisar(err)));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      for (const c of cs) { if ('focus' in c) { c.postMessage({ midosis: 'abrir' }); return c.focus(); } }
+      return self.clients.openWindow('./');
+    })
   );
 });

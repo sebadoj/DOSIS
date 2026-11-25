@@ -339,6 +339,9 @@ body.has-bg .foot{background:color-mix(in srgb,var(--surface) 82%,transparent);b
 .lowrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lowrow label{font-weight:600;font-size:15px;flex:1;min-width:180px}
 .lowrow .num-in{width:90px}
+.ratiorow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ratiorow label{font-weight:600;font-size:15px;flex:1;min-width:180px}
+.ratiorow .num-in{width:90px}
 
 @media (max-width:520px){
   .grid2{grid-template-columns:1fr}
@@ -642,6 +645,18 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         </div>
         <p class="hint" id="sync-msg" role="status"></p>
       </div>
+      <div class="group" id="push-box" hidden>
+        <div class="label">Avisos en este celular</div>
+        <p class="hint">Notificación con glicemia, tendencia e insulinas cada vez que hay un registro, aunque MIDOSIS esté cerrada. Si el reloj recibe las notificaciones del celular, también le llegan. En una hipoglicemia, a los 15 minutos llega otro aviso para volver a medir.</p>
+        <label class="hint" for="push-name">Nombre de este celular</label>
+        <input class="num-in txt-in" id="push-name" type="text" maxlength="30" autocomplete="off" placeholder="Ej: Mamá">
+        <div class="chips">
+          <button class="chip fx" type="button" id="push-on">Activar avisos</button>
+          <button class="chip fx" type="button" id="push-test" hidden>Mandar aviso de prueba</button>
+          <button class="chip fx" type="button" id="push-off" hidden>Desactivar</button>
+        </div>
+        <p class="hint" id="push-msg" role="status"></p>
+      </div>
     </div>
 
     <div class="group" id="grp-doses">
@@ -651,8 +666,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         <button class="chip fx" type="button" id="btn-lock">Desbloquear</button>
       </div>
       <p class="locked-note" id="lock-note">Para cambiar las dosis fijas o la corrección hace falta la contraseña de Juane o de Mamá/Papá. Cambialas solo si tu médico te lo indicó.</p>
-      <div class="dosehead" aria-hidden="true"><span>Momento</span><span>NPH (U)</span><span>RAPI bolo (U)</span></div>
+      <div class="dosehead" aria-hidden="true"><span>Momento</span><span>NPH (U)</span><span></span></div>
       <div id="doses"></div>
+      <div class="ratiorow">
+        <label for="ratio-in">RAPI por carbohidratos: unidades cada <b>15 g</b> de CH</label>
+        <input class="num-in" id="ratio-in" type="text" inputmode="decimal" autocomplete="off" aria-label="Unidades de RAPI cada 15 gramos de carbohidratos">
+        <span class="unit">U / 15 g</span>
+      </div>
+      <p class="hint">La RAPI de cada comida = gramos de carbohidratos × relación ÷ 15, redondeado siempre para abajo, más la corrección.</p>
     </div>
 
     <div class="group" id="grp-bands">
@@ -732,13 +753,13 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   
     <div class="appver" aria-label="Versión de la app">
       <span class="av-name">MIDOSIS</span>
-      <span class="av-num">Versión <b id="app-ver">9</b> · <span id="app-date">20261118</span></span>
+      <span class="av-num">Versión <b id="app-ver">10</b> · <span id="app-date">20261125</span></span>
     </div>
   </section>
 
   <!-- INICIO -->
   <div class="view view-in" id="view-home">
-    <div class="fam-banner" id="fam-banner" hidden>Modo familia: solo lectura. Las dosis las registra el usuario principal.</div>
+    <div class="fam-banner" id="fam-banner" hidden>Modo familia: solo lectura. Las dosis las registra el usuario principal; los ajustes y el registro se sincronizan solos.</div>
     <button class="timer-pill hipo-pill fx" id="hipo-pill" type="button" hidden><span id="hp-lbl">Hipoglicemia · medir en</span><span class="pt" id="hp-txt">15:00</span></button>
     <button class="timer-pill fx" id="timer-pill" type="button" hidden><span>A comer en</span><span class="pt" id="tp-txt">15:00</span></button>
     <section class="card" aria-label="Elegir comida">
@@ -818,6 +839,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         </div>
       </div>
       <div id="m-trend"></div>
+      <div class="gly" id="ch-box">
+        <label class="label" for="ch-in">Carbohidratos de la comida</label>
+        <div class="gly-row">
+          <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg>
+          <input id="ch-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="---" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <span class="unit">g CH</span>
+        </div>
+      </div>
       <button class="btn primary block fx" id="btn-ok" type="button" disabled>OK</button>
     </section>
   </div>
@@ -867,6 +896,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         </div>
       </div>
       <div id="c-trend"></div>
+      <div class="gly">
+        <label class="label" for="c-ch">Carbohidratos (opcional)</label>
+        <div class="gly-row">
+          <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg>
+          <input id="c-ch" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="---" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <span class="unit">g CH</span>
+        </div>
+      </div>
       <button class="btn primary block fx" id="c-ok" type="button" disabled>OK</button>
     </section>
   </div>
@@ -889,7 +926,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
 <div class="overlay" id="ov-result" role="dialog" aria-modal="true" aria-labelledby="res-title" hidden>
   <div class="sheet">
     <div class="res-head">
-      <div class="kicker"><span class="km" id="res-meal">Desayuno</span><span class="kg" id="res-gl">180 mg/dL</span></div>
+      <div class="kicker"><span class="km" id="res-meal">Desayuno</span><span class="kg" id="res-gl">180 mg/dL</span><span class="kg" id="res-ch" hidden>45 g CH</span></div>
       <h3 id="res-title">Te tenés que inyectar</h3>
     </div>
     <div class="tiles">
@@ -962,7 +999,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     <svg viewBox="0 0 280 280" aria-hidden="true"><circle class="trk" cx="140" cy="140" r="120"/><circle class="bar" id="ht-bar" cx="140" cy="140" r="120"/></svg>
     <div class="mid"><span class="clk" id="ht-clk">15:00</span><span class="sub" id="ht-at">Medir a las --:--</span></div>
   </div>
-  <p class="t-hint">Dejá la app abierta: suena una alarma al terminar para volver a medir la glicemia.</p>
+  <p class="t-hint" id="ht-hint">Dejá la app abierta: suena una alarma al terminar para volver a medir la glicemia.</p>
   <div class="t-actions">
     <button class="btn fx" id="ht-min" type="button">Minimizar</button>
     <button class="btn danger fx" id="ht-cancel" type="button">Cancelar cuenta</button>
@@ -1046,9 +1083,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '9';
-  var APP_DATE = '20261118';
-  var KEY = 'mi2sis-ajustes-v3';
+  var APP_VERSION = '10';
+  var APP_DATE = '20261125';
+  var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
+  var V3KEY = 'mi2sis-ajustes-v3';
   var OLDKEY = 'mi2sis-ajustes-v2';
   var LOGKEY = 'mi2sis-registro-v1';
 
@@ -1059,17 +1097,24 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   /* ---------- Datos de dosis y horarios (minutos desde las 00:00) ---------- */
   var ORDER = ['desayuno','almuerzo','merienda','cena','dormir'];
   var MEALS = {
-    desayuno:{name:'Desayuno',   icon:'i-sunrise',  nph:12, bolo:3, from:8*60,  to:11*60},
-    almuerzo:{name:'Almuerzo',   icon:'i-sun',      nph:0,  bolo:5, from:12*60, to:15*60},
-    merienda:{name:'Merienda',   icon:'i-coffee',   nph:0,  bolo:3, from:16*60, to:18*60},
-    cena:    {name:'Cena',       icon:'i-utensils', nph:0,  bolo:5, from:20*60, to:22*60},
+    // v10: en las 4 comidas la RAPI sale de los carbohidratos (ch:true), ya no hay bolo fijo
+    desayuno:{name:'Desayuno',   icon:'i-sunrise',  nph:12, bolo:0, ch:true, from:8*60,  to:11*60},
+    almuerzo:{name:'Almuerzo',   icon:'i-sun',      nph:0,  bolo:0, ch:true, from:12*60, to:15*60},
+    merienda:{name:'Merienda',   icon:'i-coffee',   nph:0,  bolo:0, ch:true, from:16*60, to:18*60},
+    cena:    {name:'Cena',       icon:'i-utensils', nph:0,  bolo:0, ch:true, from:20*60, to:22*60},
     dormir:  {name:'Pre dormir', icon:'i-moon',     nph:12, bolo:0, from:22*60, to:24*60, soloBase:true},
     extra:   {name:'Fuera de hora', icon:'i-clock', nph:0,  bolo:0, soloCorr:true}
   };
   var ALL = ORDER.concat(['extra']);
 
   /* ---------- Dosis fijas editables (los valores de arriba son los originales) ---------- */
-  var DOSE_EDIT = {desayuno:['nph','bolo'], almuerzo:['bolo'], merienda:['bolo'], cena:['bolo'], dormir:['nph']};
+  var DOSE_EDIT = {desayuno:['nph'], almuerzo:[], merienda:[], cena:[], dormir:['nph']};
+  /* ---------- Conteo de carbohidratos: U de RAPI cada 15 g, guardado en décimas (10 = 1 U) ---------- */
+  var DEFAULT_RATIO10 = 10;
+  function validRatio10(n){ return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= 1 && n <= 50; }
+  function fmtRatio(r10){ return String(r10 / 10).replace('.', ','); }
+  // Siempre para abajo, con números enteros (sin errores de coma flotante): gramos × décimas ÷ 150
+  function chUnits(ch, r10){ return Math.floor(ch * r10 / 150); }
   var DOSE_MAX = 50;
   var DEFAULT_DOSES = {};
   ORDER.forEach(function(k){ DEFAULT_DOSES[k] = {nph:MEALS[k].nph, bolo:MEALS[k].bolo}; });
@@ -1199,14 +1244,12 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   }
 
   /* ---------- Ajustes ---------- */
-  var DEFAULT_BANDS = [
-    {from:0,   to:179, units:0},
-    {from:180, to:250, units:2},
-    {from:251, to:300, units:3},
-    {from:301, to:350, units:4},
-    {from:351, to:400, units:5},
-    {from:401, to:999, units:6}
-  ];
+  // v10: menos de 180 = 0; 180–230 = 1; 231–280 = 2; 281–330 = 3; y +1 U cada 50 hasta 999
+  var DEFAULT_BANDS = (function(){
+    var out = [{from:0, to:179, units:0}, {from:180, to:230, units:1}, {from:231, to:280, units:2}, {from:281, to:330, units:3}];
+    for(var f = 331, u = 4; f <= 999; f += 50, u++) out.push({from:f, to:Math.min(f + 49, 999), units:u});
+    return out;
+  })();
   function cloneBands(a){ return a.map(function(b){ return {from:b.from, to:b.to, units:b.units}; }); }
   var PALETTES = {
     oceano:   {name:'Océano',    l:{a:'#0a84c6',s:'#e3f2fb',o:'#ffffff'}, d:{a:'#3ab0f0',s:'#10283a',o:'#04131d'}},
@@ -1248,6 +1291,12 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     for(var k in DEFAULTS) s[k] = DEFAULTS[k];
     s.bands = cloneBands(DEFAULT_BANDS);
     s.doses = cloneDoses(DEFAULT_DOSES);
+    s.ratio10 = DEFAULT_RATIO10;
+    function nphDe(p){ // de versiones anteriores solo se conserva la NPH (el bolo fijo ya no existe)
+      if(p && p.doses) ORDER.forEach(function(m){
+        if(DOSE_EDIT[m].indexOf('nph') >= 0 && p.doses[m] && validDoseNum(p.doses[m].nph)) s.doses[m].nph = p.doses[m].nph;
+      });
+    }
     try{
       var raw = localStorage.getItem(KEY);
       if(raw){
@@ -1255,12 +1304,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         for(var k2 in DEFAULTS) if(p && p[k2] !== undefined) s[k2] = p[k2];
         if(p && Array.isArray(p.bands) && validateBands(p.bands).ok) s.bands = cloneBands(p.bands);
         if(p && validateDoses(p.doses)) s.doses = cloneDoses(p.doses);
+        if(p && validRatio10(p.ratio10)) s.ratio10 = p.ratio10;
       } else {
-        // Versión anterior: se conservan colores y fondo, pero los rangos pasan a los nuevos valores base
-        var rawOld = localStorage.getItem(OLDKEY);
+        // Desde v3 (v9) o v2: se conservan apariencia, aviso de baja y NPH; la corrección pasa a la escala nueva
+        var rawOld = localStorage.getItem(V3KEY) || localStorage.getItem(OLDKEY);
         if(rawOld){
           var po = JSON.parse(rawOld);
           for(var k3 in DEFAULTS) if(po && po[k3] !== undefined) s[k3] = po[k3];
+          nphDe(po);
         }
       }
     }catch(e){}
@@ -1385,6 +1436,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   var draft = cloneBands(state.bands);
   var doseDraft = cloneDoses(state.doses);
   var lowDraft = state.low;
+  var ratioDraft = state.ratio10;
   var unlockedBy = null, unlockTO = null;
   var UNLOCK_MS = 10 * 60 * 1000;
 
@@ -1431,6 +1483,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('band-restore').disabled = locked;
     $('low-in').disabled = locked;
     $('low-in').value = isFinite(lowDraft) ? lowDraft : '';
+    $('ratio-in').disabled = locked;
+    if(document.activeElement !== $('ratio-in')) $('ratio-in').value = validRatio10(ratioDraft) ? fmtRatio(ratioDraft) : '';
   }
 
   // Solo valida y avisa: lo que se usa para calcular cambia recién al confirmar "Guardar cambios"
@@ -1451,34 +1505,44 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var locked = !unlockedBy;
     box.innerHTML = '';
     ORDER.forEach(function(k){
+      if(DOSE_EDIT[k].indexOf('nph') < 0) return;
       var row = document.createElement('div');
       row.className = 'doserow';
       var nm = document.createElement('b'); nm.textContent = MEALS[k].name; row.appendChild(nm);
-      ['nph','bolo'].forEach(function(f){
-        if(DOSE_EDIT[k].indexOf(f) < 0){
-          var na = document.createElement('span'); na.className = 'na'; na.textContent = '—'; row.appendChild(na);
-          return;
-        }
-        var inp = document.createElement('input');
-        inp.className = 'num-in';
-        inp.type = 'number';
-        inp.inputMode = 'numeric';
-        inp.min = '0'; inp.max = String(DOSE_MAX); inp.step = '1';
-        inp.disabled = locked;
-        inp.dataset.dose = k + '.' + f;
-        inp.value = isNaN(doseDraft[k][f]) ? '' : doseDraft[k][f];
-        inp.setAttribute('aria-label', (f === 'nph' ? 'NPH' : 'RAPI bolo') + ' de ' + MEALS[k].name);
-        inp.addEventListener('input', function(){
-          doseDraft[k][f] = inp.value === '' ? NaN : Number(inp.value);
-          var m = $('dose-msg');
-          if(!validDoseNum(doseDraft[k][f])){ m.className = 'hint bad'; m.textContent = 'Las dosis tienen que ser números enteros de 0 a ' + DOSE_MAX + ' U.'; }
-          else { m.className = 'hint'; m.textContent = ''; }
-        });
-        row.appendChild(inp);
+      var inp = document.createElement('input');
+      inp.className = 'num-in';
+      inp.type = 'number';
+      inp.inputMode = 'numeric';
+      inp.min = '0'; inp.max = String(DOSE_MAX); inp.step = '1';
+      inp.disabled = locked;
+      inp.dataset.dose = k + '.nph';
+      inp.value = isNaN(doseDraft[k].nph) ? '' : doseDraft[k].nph;
+      inp.setAttribute('aria-label', 'NPH de ' + MEALS[k].name);
+      inp.addEventListener('input', function(){
+        doseDraft[k].nph = inp.value === '' ? NaN : Number(inp.value);
+        var m = $('dose-msg');
+        if(!validDoseNum(doseDraft[k].nph)){ m.className = 'hint bad'; m.textContent = 'Las dosis tienen que ser números enteros de 0 a ' + DOSE_MAX + ' U.'; }
+        else { m.className = 'hint'; m.textContent = ''; }
       });
+      row.appendChild(inp);
+      row.appendChild(document.createElement('span'));
       box.appendChild(row);
     });
   }
+
+  // Relación de carbohidratos: acepta "1", "1,5" o "1.5" (una sola decimal, de 0,1 a 5)
+  function parseRatio(txt){
+    var t = String(txt).trim().replace(',', '.');
+    if(!/^[0-9](\.[0-9])?$/.test(t)) return NaN;
+    var r10 = Math.round(parseFloat(t) * 10);
+    return validRatio10(r10) ? r10 : NaN;
+  }
+  $('ratio-in').addEventListener('input', function(){
+    ratioDraft = parseRatio(this.value);
+    var m = $('dose-msg');
+    if(!validRatio10(ratioDraft)){ m.className = 'hint bad'; m.textContent = 'La relación tiene que ser un número de 0,1 a 5 (con una decimal como máximo).'; }
+    else { m.className = 'hint'; m.textContent = ''; }
+  });
 
   function renderLock(){
     var open = !!unlockedBy;
@@ -1496,6 +1560,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     draft = cloneBands(state.bands);
     doseDraft = cloneDoses(state.doses);
     lowDraft = state.low;
+    ratioDraft = state.ratio10;
   }
   function lockEditor(){
     if(unlockTO){ clearTimeout(unlockTO); unlockTO = null; }
@@ -1522,6 +1587,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     });
     var sb = sortedDraft();
     if(JSON.stringify(sb) !== JSON.stringify(state.bands)) out.push('Corrección RAPI: ' + sb.map(function(b){ return bandLabel(b) + ' = ' + b.units + ' U'; }).join('; '));
+    if(ratioDraft !== state.ratio10) out.push('RAPI por carbohidratos: ' + fmtRatio(state.ratio10) + ' U → ' + fmtRatio(ratioDraft) + ' U cada 15 g');
     if(lowDraft !== state.low) out.push('Aviso de glicemia baja: menos de ' + state.low + ' → menos de ' + lowDraft + ' mg/dL');
     return out;
   }
@@ -1571,6 +1637,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     doseDraft = cloneDoses(DEFAULT_DOSES);
     draft = cloneBands(DEFAULT_BANDS);
     lowDraft = DEFAULTS.low;
+    ratioDraft = DEFAULT_RATIO10;
     renderDoseEditor(); renderEditor(); commitBands();
     $('dose-msg').className = 'hint'; $('dose-msg').textContent = 'Se cargaron los valores originales. Tocá "Guardar cambios" para aplicarlos.';
   });
@@ -1578,6 +1645,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!unlockedBy) return;
     var m = $('dose-msg');
     if(!validateDoses(doseDraft)){ m.className = 'hint bad'; m.textContent = 'Revisá las dosis: tienen que ser números enteros de 0 a ' + DOSE_MAX + ' U.'; return; }
+    if(!validRatio10(ratioDraft)){ m.className = 'hint bad'; m.textContent = 'Revisá la relación de carbohidratos: de 0,1 a 5 U cada 15 g.'; return; }
     var vb = validateBands(draft);
     if(!vb.ok){ m.className = 'hint bad'; m.textContent = 'Revisá la corrección: ' + vb.msg; return; }
     if(!(typeof lowDraft === 'number' && isFinite(lowDraft) && Math.floor(lowDraft) === lowDraft && lowDraft >= 0 && lowDraft <= 400)){ m.className = 'hint bad'; m.textContent = 'El aviso de glicemia baja tiene que ser un número entero de 0 a 400.'; return; }
@@ -1596,7 +1664,9 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     state.doses = cloneDoses(doseDraft);
     state.bands = sortedDraft();
     state.low = lowDraft;
+    state.ratio10 = ratioDraft;
     saveState();
+    pushConfig();
     applyDoses();
     renderCorrTable();
     renderDoseTable();
@@ -1631,22 +1701,24 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
 
   function renderDoseTable(){
     var tb = $('tbl-doses');
+    var cfg = viewCfg();
     tb.innerHTML = '';
     ORDER.forEach(function(k){
       var d = MEALS[k];
       var tr = document.createElement('tr');
       var a = document.createElement('td'); a.textContent = d.name;
-      var b = document.createElement('td'); b.className = 'n'; b.textContent = DOSE_EDIT[k].indexOf('nph') >= 0 ? d.nph + ' U' : '—';
-      var c = document.createElement('td'); c.className = 'n'; c.textContent = DOSE_EDIT[k].indexOf('bolo') >= 0 ? d.bolo + ' U' : '—';
+      var b = document.createElement('td'); b.className = 'n'; b.textContent = DOSE_EDIT[k].indexOf('nph') >= 0 ? cfg.nph[k] + ' U' : '—';
+      var c = document.createElement('td'); c.className = 'n'; c.textContent = d.ch ? fmtRatio(cfg.ratio10) + ' U / 15 g' : '—';
       tr.appendChild(a); tr.appendChild(b); tr.appendChild(c);
       tb.appendChild(tr);
     });
   }
 
+
   function renderCorrTable(){
     var tb = $('tbl-corr');
     tb.innerHTML = '';
-    state.bands.forEach(function(b){
+    viewCfg().bands.forEach(function(b){
       var label = bandLabel(b);
       var tr = document.createElement('tr');
       var td1 = document.createElement('td'); td1.textContent = label;
@@ -1741,7 +1813,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var off = !solo && !inWindow(key, m);
     if(solo){
       var enHora = ORDER.filter(function(k){ return inWindow(k, m); });
-      if(enHora.length) msgs.push('Son las ' + nowStr() + ' y es horario de ' + MEALS[enHora[0]].name + '. La corrección fuera de hora no incluye el bolo de la comida. ¿Querés seguir igual?');
+      if(enHora.length) msgs.push('Son las ' + nowStr() + ' y es horario de ' + MEALS[enHora[0]].name + '. La corrección fuera de hora no incluye la RAPI por carbohidratos de la comida. ¿Querés seguir igual?');
     }
     if(off) msgs.push('Son las ' + nowStr() + ' y el horario de ' + MEALS[key].name + ' es de ' + windowText(key) + '. ¿Querés registrarlo igual?');
     if(log.items[key]) msgs.push('Ya registraste ' + MEALS[key].name + ' hoy a las ' + log.items[key].t + '. Inyectarte de nuevo puede ser doble dosis.');
@@ -1772,16 +1844,26 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var bs = $('mv-basics');
     bs.innerHTML = '';
     if(d.nph) bs.insertAdjacentHTML('beforeend', '<div class="basic">' + penSvg('nph') + '<span class="big">' + d.nph + '<small>U</small></span><span class="sm">Dosis básica de NPH</span></div>');
-    if(d.bolo) bs.insertAdjacentHTML('beforeend', '<div class="basic">' + penSvg('rapi') + '<span class="big">' + d.bolo + '<small>U</small></span><span class="sm">Dosis básica de RAPI + corrección</span></div>');
-    if(d.soloCorr) bs.insertAdjacentHTML('beforeend', '<div class="basic">' + penSvg('rapi') + '<span class="sm" style="font-size:18px;color:var(--ink)">Solo corrección de RAPI según la glicemia, sin bolo de comida</span></div>');
+    if(d.ch) bs.insertAdjacentHTML('beforeend', '<div class="basic">' + penSvg('rapi') + '<span class="big">' + fmtRatio(state.ratio10) + '<small>U / 15 g</small></span><span class="sm">RAPI por carbohidratos + corrección</span></div>');
+    if(d.soloCorr) bs.insertAdjacentHTML('beforeend', '<div class="basic">' + penSvg('rapi') + '<span class="sm" style="font-size:18px;color:var(--ink)">Solo corrección de RAPI según la glicemia, sin carbohidratos</span></div>');
     $('mv-off').hidden = !off;
     $('glicemia').value = '';
+    $('ch-in').value = '';
+    $('ch-box').hidden = !d.ch;
     mTrend.set('');
     $('btn-ok').disabled = true;
     swapView('view-meal');
-    setTimeout(function(){ $('glicemia').focus({preventScroll:true}); }, 600);
+    focusLater($('glicemia'));
   }
 
+  // Pone el cursor en un campo solo si no se está escribiendo en otro (evita que el número caiga en el campo equivocado)
+  function focusLater(el){
+    setTimeout(function(){
+      var a = document.activeElement;
+      if(a && a !== document.body && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a !== el) return;
+      try{ el.focus({preventScroll:true}); }catch(e){}
+    }, 600);
+  }
   function swapView(id){
     ['view-home','view-meal','view-hipo','view-col'].forEach(function(v){ $(v).hidden = (v !== id); });
     var el = $(id);
@@ -1797,12 +1879,17 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!/^[0-9]{1,3}$/.test(input.value)) return null;
     return parseInt(input.value, 10);
   }
+  var chIn = $('ch-in');
+  function readCh(){ return readGly(chIn); }
+  function mealReady(){ return readG() !== null && (!MEALS[current] || !MEALS[current].ch || readCh() !== null); }
   input.addEventListener('input', function(){
     var limpio = input.value.replace(/[^0-9]/g, '').slice(0, 3);
     if(limpio !== input.value) input.value = limpio;
-    $('btn-ok').disabled = readG() === null;
+    $('btn-ok').disabled = !mealReady();
   });
-  input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && readG() !== null) calc(); });
+  bindGly(chIn, function(){ $('btn-ok').disabled = !mealReady(); });
+  input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && mealReady()) calc(); });
+  chIn.addEventListener('keydown', function(e){ if(e.key === 'Enter' && mealReady()) calc(); });
   $('btn-ok').addEventListener('click', calc);
 
   function correction(g){
@@ -1818,19 +1905,24 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var g = readG();
     if(g === null) return;
     var d = MEALS[current];
+    var ch = d.ch ? readCh() : null;
+    if(d.ch && ch === null) return;
+    var chU = d.ch ? chUnits(ch, state.ratio10) : 0;
     var c = correction(g);
     var corr = d.soloBase ? 0 : (c.units || 0);
-    var rapi = d.soloBase ? 0 : d.bolo + corr;
+    var rapi = d.soloBase ? 0 : chU + corr;
     var tr = mTrend.get();
-    result = {meal:current, g:g, tr:tr, nph:d.nph, rapi:rapi, bolo:(d.soloBase ? 0 : d.bolo), corr:corr};
+    result = {meal:current, g:g, tr:tr, ch:ch, nph:d.nph, rapi:rapi, bolo:chU, corr:corr};
 
     $('res-meal').textContent = d.name;
     $('res-gl').innerHTML = g + ' mg/dL' + trendSvg(tr);
+    $('res-ch').hidden = !d.ch;
+    $('res-ch').textContent = d.ch ? ch + ' g CH' : '';
     fillDose('nph', d.nph, d.nph ? 'Insulina de base' : 'No corresponde');
     var rdet;
     if(d.soloBase) rdet = 'No corresponde';
     else if(d.soloCorr) rdet = c.units === null ? 'Fuera de los rangos' : (corr ? 'Solo corrección' : 'No necesita corrección');
-    else rdet = 'Bolo ' + d.bolo + (c.units === null ? ' · sin corrección' : ' + corrección ' + corr);
+    else rdet = 'Carbohidratos ' + chU + (c.units === null ? ' · sin corrección' : ' + corrección ' + corr);
     fillDose('rapi', rapi, rdet);
 
     var al = $('res-alerts');
@@ -1847,7 +1939,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     }
     if(c.units === null && !d.soloBase) addAlert('', d.soloCorr
       ? 'Esta glicemia está fuera de los rangos de corrección. Consultá a tu médico.'
-      : 'Esta glicemia está fuera de los rangos de corrección: la RAPI mostrada es solo el bolo fijo. Consultá a tu médico.');
+      : 'Esta glicemia está fuera de los rangos de corrección: la RAPI mostrada es solo la de los carbohidratos. Consultá a tu médico.');
     if(d.soloCorr){
       var ult = null;
       ALL.forEach(function(k){ var it = log.items[k]; if(it && it.rapi > 0 && (!ult || it.t > ult.t)) ult = {t:it.t, n:MEALS[k].name, u:it.rapi}; });
@@ -1859,7 +1951,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var btn = $('btn-confirm');
     btn.classList.remove('go');
     btn.disabled = false;
-    var lblTxt = (d.nph + rapi === 0) ? 'Entendido' : 'Ya me inyecté';
+    var lblTxt = (d.nph + rapi === 0) ? (d.ch ? 'Registrar comida' : 'Entendido') : 'Ya me inyecté';
     btn.querySelector('.lbl').textContent = lblTxt;
     btn.setAttribute('aria-label', lblTxt);
     $('res-actions').hidden = false;
@@ -1881,7 +1973,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   $('btn-confirm').addEventListener('click', function(){
     var btn = this;
     if(btn.classList.contains('go') || !result) return;
-    if(result.nph + result.rapi === 0){ hideOv($('ov-result')); swapView('view-home'); return; } // nada que inyectar: no se registra
+    // Nada que inyectar: Fuera de hora no se registra; una comida sí (para que conste qué comió)
+    if(result.nph + result.rapi === 0 && !MEALS[result.meal].ch){ hideOv($('ov-result')); swapView('view-home'); return; }
     btn.classList.add('go');
     btn.disabled = true;
     ensureToday();
@@ -1896,7 +1989,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('btn-home').textContent = conCuenta ? 'Ver cuenta regresiva' : 'Volver al inicio';
     setTimeout(function(){
       $('res-actions').hidden = true;
-      $('done-sub').textContent = MEALS[result.meal].name + ' a las ' + log.items[result.meal].t + ' · NPH ' + result.nph + ' U · RAPI ' + result.rapi + ' U';
+      $('done-sub').textContent = MEALS[result.meal].name + ' a las ' + log.items[result.meal].t + (result.ch !== null ? ' · ' + result.ch + ' g CH' : '') + ' · NPH ' + result.nph + ' U · RAPI ' + result.rapi + ' U';
       if(conCuenta) $('done-sub').textContent += ' · A comer en 15 minutos';
       $('res-done').hidden = false;
       $('btn-home').focus();
@@ -1994,7 +2087,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     }catch(e){}
   }
   function releaseWake(){ try{ if(wakeLock) wakeLock.release(); }catch(e){} wakeLock = null; }
-  function maybeRelease(){ if(!timer && !(hipo && hipo.end)) releaseWake(); }
+  function maybeRelease(){ if(!timer && !(hipo && hipo.end) && !famH) releaseWake(); }
   function askNotif(){
     try{ if('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(function(){}); }catch(e){}
   }
@@ -2087,7 +2180,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!$('view-home').hidden) updateHome();
   });
   // El sonido necesita un toque previo: cualquier toque mientras corre la cuenta lo habilita
-  document.addEventListener('pointerdown', function(){ if((timer || (hipo && hipo.end)) && !audioCtx) unlockAudio(); }, true);
+  document.addEventListener('pointerdown', function(){ if((timer || (hipo && hipo.end) || famH || sync.rol === 'familia') && !audioCtx) unlockAudio(); }, true);
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState !== 'visible') return;
     if(timer){ requestWake(); updTimer(); }
@@ -2128,7 +2221,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('h-ok').disabled = readGly(hInput) === null;
     var he = $('h-end'); he.hidden = st === 1; he.classList.remove('arm'); he.textContent = 'Terminar hipoglicemia';
     swapView('view-hipo');
-    setTimeout(function(){ try{ hInput.focus({preventScroll:true}); }catch(e){} }, 600);
+    focusLater(hInput);
   }
   bindGly(hInput, function(){ $('h-ok').disabled = readGly(hInput) === null; });
   hInput.addEventListener('keydown', function(e){ if(e.key === 'Enter' && readGly(hInput) !== null) $('h-ok').click(); });
@@ -2144,7 +2237,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var rec;
     if(st === 1){
       rec = hipoRec(g, tr, 'Primera ingesta');
-      hipo = {step:2, end:Date.now() + HIPO_MS};
+      hipo = {step:2, end:Date.now() + HIPO_MS, rid:rec.id};
       saveHipo(); flush(); renderHist();
       swapView('view-home');
       runHTick(); requestWake(); showHTimer();
@@ -2166,7 +2259,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     }
     if(st === 2){
       rec = hipoRec(g, tr, 'Segunda ingesta');
-      hipo = {step:3, end:Date.now() + HIPO_MS};
+      hipo = {step:3, end:Date.now() + HIPO_MS, rid:rec.id};
       saveHipo(); flush(); renderHist();
       swapView('view-home');
       runHTick(); requestWake(); showHTimer();
@@ -2206,7 +2299,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   function updHipo(){
     var pill = $('hipo-pill');
     var sub = $('row-hipo-sub');
-    if(!hipo || sync.rol === 'familia'){ pill.hidden = true; if(sub) sub.textContent = 'Primera y segunda ingesta'; return; }
+    if(sync.rol === 'familia'){ updFam(); return; }
+    if(!hipo){ pill.hidden = true; if(sub) sub.textContent = 'Primera y segunda ingesta'; return; }
     var st = HIPO_STEP[hipo.step];
     if(hipo.end){
       var left = hipo.end - Date.now();
@@ -2231,6 +2325,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!hipo || !hipo.end) return;
     $('ov-htimer').hidden = false; syncModal();
     var cb = $('ht-cancel'); cb.classList.remove('arm'); cb.textContent = 'Terminar hipoglicemia';
+    $('ht-hint').textContent = 'Dejá la app abierta: suena una alarma al terminar para volver a medir la glicemia.';
     updHipo();
   }
   function finishHipoTimer(){
@@ -2238,6 +2333,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!hipo || !hipo.end) return;
     var end = hipo.end;
     hipo.end = null; saveHipo();
+    // Aviso a los celulares de la familia: "pasaron 15 minutos" (la planilla tiene un respaldo por si esto no llega)
+    if(hipo.rid && sync.rol === 'principal' && syncReady()) apiPost({clave:sync.clave, accion:'alarma', id:hipo.rid}).catch(function(){});
     maybeRelease();
     $('ov-htimer').hidden = true;
     var prev = HIPO_STEP[hipo.step - 1].kick.toLowerCase();
@@ -2264,16 +2361,114 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     stopAlarm();
     $('ov-halarm').hidden = true; syncModal();
     if(!$('ov-eat').hidden) startAlarm('ov-eat'); // si también terminó la cuenta para comer, esa sigue sonando
-    openHipo();
+    if(sync.rol !== 'familia') openHipo();
   });
   $('ht-min').addEventListener('click', function(){ $('ov-htimer').hidden = true; syncModal(); updHipo(); });
-  $('hipo-pill').addEventListener('click', function(){ unlockAudio(); openHipo(); });
+  $('hipo-pill').addEventListener('click', function(){ unlockAudio(); if(sync.rol === 'familia') showFamTimer(); else openHipo(); });
   $('ht-cancel').addEventListener('click', function(){
-    var b = this;
-    if(b.classList.contains('arm')){ clearTimeout(hCancelArm); b.classList.remove('arm'); endHipo(); updateHome(); return; }
-    b.classList.add('arm'); b.textContent = 'Tocá de nuevo para terminar';
-    hCancelArm = setTimeout(function(){ b.classList.remove('arm'); b.textContent = 'Terminar hipoglicemia'; }, 3500);
+    var b = this, fam = sync.rol === 'familia';
+    var txt = fam ? 'No avisarme en esta' : 'Terminar hipoglicemia';
+    if(b.classList.contains('arm')){
+      clearTimeout(hCancelArm); b.classList.remove('arm');
+      if(fam) famDismiss(); else { endHipo(); updateHome(); }
+      return;
+    }
+    b.classList.add('arm'); b.textContent = fam ? 'Tocá de nuevo: no suena la alarma' : 'Tocá de nuevo para terminar';
+    hCancelArm = setTimeout(function(){ b.classList.remove('arm'); b.textContent = txt; }, 3500);
   });
+
+  /* ---------- HIPO en los celulares de la familia: misma cuenta de 15 minutos y alarma ---------- */
+  var FAMH_KEY = 'midosis-famhipo-v1';
+  var famSeen = (function(){
+    try{ var p = JSON.parse(localStorage.getItem(FAMH_KEY) || 'null'); if(p && Array.isArray(p.sonado) && Array.isArray(p.oculto)) return {sonado:p.sonado, oculto:p.oculto, bien:Array.isArray(p.bien) ? p.bien : []}; }catch(e){}
+    return {sonado:[], oculto:[], bien:[]};
+  })();
+  var famH = null, fTick = null;
+  function saveFamSeen(){
+    ['sonado','oculto','bien'].forEach(function(k){ famSeen[k] = famSeen[k].slice(-40); });
+    try{ localStorage.setItem(FAMH_KEY, JSON.stringify(famSeen)); }catch(e){}
+  }
+  // Hora (ms) en que el celular principal creó el registro: va dentro del ID (md-<base36>-xxxx)
+  function idMs(id){
+    var m = /^md-([0-9a-z]+)-/.exec(String(id || ''));
+    var n = m ? parseInt(m[1], 36) : NaN;
+    return (isFinite(n) && n > 1600000000000 && n < 4100000000000) ? n : null;
+  }
+  function famHipoCheck(){
+    if(sync.rol !== 'familia' || !remote){ famH = null; updFam(); return; }
+    var hs = (remote.registros || []).filter(function(r){ return r.tipo === 'hipo' && idMs(r.id); })
+      .sort(function(a, b){ return idMs(a.id) - idMs(b.id); });
+    var last = hs[hs.length - 1];
+    var nuevo = null, ahora = Date.now();
+    if(last && (last.detalle === 'Primera ingesta' || last.detalle === 'Segunda ingesta')){
+      var end = idMs(last.id) + HIPO_MS;
+      if(ahora < end + 20 * 60000 && famSeen.sonado.indexOf(last.id) < 0 && famSeen.oculto.indexOf(last.id) < 0)
+        nuevo = {id:last.id, end:end, paso:last.detalle, hora:last.hora};
+    }
+    // "Ya está bien": cartel verde también en la familia (si es reciente)
+    if(last && last.detalle === 'Ya está bien' && ahora - idMs(last.id) < 30 * 60000 && famSeen.bien.indexOf(last.id) < 0){
+      famSeen.bien.push(last.id); saveFamSeen();
+      var fs = $('fine-sub'); fs.innerHTML = '';
+      fs.appendChild(document.createTextNode('Glicemia ' + last.glicemia + ' mg/dL'));
+      fs.insertAdjacentHTML('beforeend', trendSvg(last.tendencia));
+      fs.appendChild(document.createTextNode(' · ' + last.hora + ' · la hipoglicemia terminó.'));
+      $('fine-sync').hidden = true;
+      $('ov-fine').hidden = false; syncModal();
+    }
+    var antes = famH ? famH.id : null;
+    famH = nuevo;
+    if(famH){
+      if(!fTick) fTick = setInterval(updFam, 250);
+      if(famH.id !== antes && famH.end > ahora){ requestWake(); showFamTimer(); }
+    } else {
+      if(fTick){ clearInterval(fTick); fTick = null; }
+      if(antes && !$('ov-htimer').hidden){ $('ov-htimer').hidden = true; syncModal(); }
+    }
+    updFam();
+  }
+  function showFamTimer(){
+    if(!famH) return;
+    $('ov-htimer').hidden = false; syncModal();
+    var cb = $('ht-cancel'); cb.classList.remove('arm'); cb.textContent = 'No avisarme en esta';
+    $('ht-hint').textContent = 'Hipoglicemia registrada en el celular principal. Al terminar suena la alarma para que vuelva a medir.';
+    updFam();
+  }
+  function updFam(){
+    var pill = $('hipo-pill');
+    if(sync.rol !== 'familia' || !famH){ if(sync.rol === 'familia') pill.hidden = true; return; }
+    var left = famH.end - Date.now();
+    if(left <= 0){ famEnd(); return; }
+    var sgs = Math.ceil(left / 1000);
+    var txt = pad(Math.floor(sgs / 60)) + ':' + pad(sgs % 60);
+    $('ht-clk').textContent = txt;
+    $('ht-bar').style.strokeDashoffset = String(RING * (1 - left / HIPO_MS));
+    $('ht-step').textContent = 'HIPO · ' + famH.paso + ' ' + famH.hora;
+    $('ht-at').textContent = 'Medir a las ' + hhmm(famH.end);
+    $('hp-lbl').textContent = 'HIPO · medir en';
+    $('hp-txt').textContent = txt;
+    pill.hidden = !$('ov-htimer').hidden;
+  }
+  function famEnd(){
+    var f = famH; famH = null;
+    if(fTick){ clearInterval(fTick); fTick = null; }
+    if(!f) return;
+    famSeen.sonado.push(f.id); saveFamSeen();
+    $('ov-htimer').hidden = true;
+    $('hipo-pill').hidden = true;
+    $('ha-sub').textContent = 'Pasaron los 15 minutos de la ' + f.paso.toLowerCase() + ' (' + f.hora + '). Hay que volver a medir la glicemia.';
+    var late = Date.now() - f.end;
+    $('ha-late').hidden = late < 60000;
+    $('ha-late').textContent = 'Se cumplió a las ' + hhmm(f.end) + '.';
+    $('ov-halarm').hidden = false; syncModal();
+    startAlarm('ov-halarm');
+    maybeRelease();
+  }
+  function famDismiss(){
+    if(famH){ famSeen.oculto.push(famH.id); saveFamSeen(); }
+    famH = null;
+    if(fTick){ clearInterval(fTick); fTick = null; }
+    $('ov-htimer').hidden = true; syncModal(); updFam(); maybeRelease();
+  }
   $('row-hipo').addEventListener('click', function(){ unlockAudio(); openHipo(); });
 
   /* ---------- Colación ---------- */
@@ -2282,12 +2477,13 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   function colReady(){ return $('c-desc').value.trim().length > 0 && readGly(cInput) !== null; }
   function openCol(){
     if(sync.rol === 'familia') return;
-    $('c-desc').value = ''; cInput.value = ''; cTrend.set('');
+    $('c-desc').value = ''; cInput.value = ''; $('c-ch').value = ''; cTrend.set('');
     $('c-ok').disabled = true;
     swapView('view-col');
-    setTimeout(function(){ try{ $('c-desc').focus({preventScroll:true}); }catch(e){} }, 600);
+    focusLater($('c-desc'));
   }
   bindGly(cInput, function(){ $('c-ok').disabled = !colReady(); });
+  bindGly($('c-ch'), function(){});
   $('c-desc').addEventListener('input', function(){ $('c-ok').disabled = !colReady(); });
   $('c-back').addEventListener('click', function(){ swapView('view-home'); });
   $('row-col').addEventListener('click', openCol);
@@ -2295,10 +2491,11 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!colReady()) return;
     var desc = $('c-desc').value.replace(/\s+/g, ' ').trim().slice(0, 200);
     var g = readGly(cInput), tr = cTrend.get();
-    var rec = newRec({tipo:'colacion', momento:'Colación', glicemia:g, tendencia:tr, detalle:desc});
+    var cch = readGly($('c-ch'));
+    var rec = newRec({tipo:'colacion', momento:'Colación', glicemia:g, tendencia:tr, detalle:desc, ch:cch});
     renderHist();
     var sum = $('colok-sum'); sum.innerHTML = '';
-    sum.appendChild(document.createTextNode(rec.hora + ' · ' + desc));
+    sum.appendChild(document.createTextNode(rec.hora + ' · ' + desc + (cch !== null ? ' (' + cch + ' g CH)' : '')));
     sum.appendChild(document.createElement('br'));
     sum.appendChild(document.createTextNode('Glicemia ' + g + ' mg/dL'));
     sum.insertAdjacentHTML('beforeend', trendSvg(tr));
@@ -2375,6 +2572,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       id: 'md-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
       fecha: todayKey(), hora: f.hora || nowStr(), tipo: f.tipo || 'dosis', momento: f.momento, meal: f.meal || '',
       glicemia: (typeof f.glicemia === 'number') ? f.glicemia : null, tendencia: TR[f.tendencia] ? f.tendencia : '',
+      ch: (typeof f.ch === 'number') ? f.ch : null,
       nph: f.nph || 0, bolo: f.bolo || 0, correccion: f.correccion || 0, rapi: f.rapi || 0,
       fueraHorario: !!f.fueraHorario, detalle: f.detalle || '', usuario: f.usuario || '',
       sync: (sync.rol === 'principal' && syncReady()) ? 'pend' : 'local'
@@ -2384,12 +2582,13 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     return rec;
   }
   function addRecord(res, hora){
-    return newRec({tipo:'dosis', hora:hora, momento:MEALS[res.meal].name, meal:res.meal, glicemia:res.g, tendencia:res.tr,
+    return newRec({tipo:'dosis', hora:hora, momento:MEALS[res.meal].name, meal:res.meal, glicemia:res.g, tendencia:res.tr, ch:res.ch,
                    nph:res.nph, bolo:res.bolo, correccion:res.corr, rapi:res.rapi, fueraHorario:offHours});
   }
   function payload(r){
     return {id:r.id, fecha:r.fecha, hora:r.hora, tipo:r.tipo || 'dosis', momento:r.momento,
-            glicemia:(typeof r.glicemia === 'number' ? r.glicemia : null), tendencia:r.tendencia || '', nph:r.nph,
+            glicemia:(typeof r.glicemia === 'number' ? r.glicemia : null), tendencia:r.tendencia || '',
+            ch:(typeof r.ch === 'number' ? r.ch : null), nph:r.nph,
             bolo:r.bolo, correccion:r.correccion, rapi:r.rapi, fueraHorario:!!r.fueraHorario,
             detalle:r.detalle || '', usuario:r.usuario || ''};
   }
@@ -2497,7 +2696,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       rows.filter(function(r){ return r.fecha === f; }).forEach(function(r){
         var tipo = r.tipo || 'dosis';
         var hasG = typeof r.glicemia === 'number' && isFinite(r.glicemia);
-        var red = tipo === 'hipo' || (hasG && r.glicemia < state.low);
+        var red = tipo === 'hipo' || (hasG && r.glicemia < viewCfg().low);
         var row = document.createElement('div'); row.className = 'hist-row' + (red ? ' red' : '');
         row.dataset.tipo = tipo;
         var hh = document.createElement('span'); hh.className = 'hh'; hh.textContent = r.hora;
@@ -2514,8 +2713,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
           if(TR[r.tendencia]){ gl.insertAdjacentHTML('beforeend', trendSvg(r.tendencia)); gl.title = trendTxt(r.tendencia); }
         } else { gl.className = 'gl none'; }
         var dd = document.createElement('span'); dd.className = 'dd';
-        if(tipo === 'dosis') dd.textContent = 'NPH ' + r.nph + ' U · RAPI ' + r.rapi + ' U' + (r.rapi ? ' (bolo ' + r.bolo + ' + corr. ' + r.correccion + ')' : '');
-        else dd.textContent = String(r.detalle || '');
+        var hasCh = typeof r.ch === 'number' && isFinite(r.ch);
+        if(tipo === 'dosis') dd.textContent = (hasCh ? r.ch + ' g CH · ' : '') + 'NPH ' + r.nph + ' U · RAPI ' + r.rapi + ' U' +
+          (r.rapi ? (hasCh ? ' (CH ' + r.bolo + ' + corr. ' + r.correccion + ')' : ' (bolo ' + r.bolo + ' + corr. ' + r.correccion + ')') : '');
+        else dd.textContent = String(r.detalle || '') + (tipo === 'colacion' && hasCh ? ' · ' + r.ch + ' g CH' : '');
         row.appendChild(hh); row.appendChild(mm); row.appendChild(gl); row.appendChild(dd);
         box.appendChild(row);
       });
@@ -2528,10 +2729,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     return apiGet({clave:sync.clave, dias:'7'}).then(function(res){
       if(res && res.ok && Array.isArray(res.registros)){
         lastErr = '';
-        remote = {at:nowStr(), registros:res.registros};
+        remote = {at:nowStr(), registros:res.registros, config:(validCfg(res.config) ? res.config : (remote && remote.config) || null)};
         try{ localStorage.setItem(REMKEY, JSON.stringify(remote)); }catch(e){}
       } else { lastErr = (res && res.error) || 'error'; }
-    }, function(){ lastErr = 'red'; }).then(function(){ renderSyncChip(); renderHist(); });
+    }, function(){ lastErr = 'red'; }).then(function(){ renderSyncChip(); renderHist(); renderDoseTable(); renderCorrTable(); famHipoCheck(); });
   }
 
   function applyRole(){
@@ -2542,14 +2743,17 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('fam-banner').hidden = !fam;
     document.querySelector('section[aria-label="Elegir comida"]').hidden = fam;
     $('extra-card').hidden = fam;
+    $('push-box').hidden = !fam;
+    renderAv();
     if(fam){ $('timer-pill').hidden = true; $('hipo-pill').hidden = true; } else updHipo();
+    renderDoseTable(); renderCorrTable();
     renderSyncChip(); renderHist();
   }
 
   document.querySelectorAll('[data-sync-rol]').forEach(function(b){
     b.addEventListener('click', function(){
       sync.rol = b.dataset.syncRol; saveSync(); lastErr = ''; $('sync-msg').textContent = '';
-      applyRole(); if(sync.rol === 'familia') loadRemote(); else flush();
+      applyRole(); if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); }
     });
   });
   $('sync-url').value = sync.url;
@@ -2566,15 +2770,145 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         msg.className = 'hint good';
         msg.textContent = res.rol === 'principal' ? 'Conectado como usuario principal. Las dosis nuevas se guardan en la planilla.' : 'Conectado en modo familia (solo lectura).';
         lastErr = '';
-        if(sync.rol === 'familia') loadRemote(); else flush();
+        if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); }
       } else { msg.className = 'hint bad'; msg.textContent = errText((res && res.error) || 'error'); }
     }, function(){ msg.className = 'hint bad'; msg.textContent = 'No se pudo conectar. Revisá la dirección y que haya internet.'; });
   });
   $('sync-now').addEventListener('click', function(){ lastErr = ''; flush(); });
   $('hist-refresh').addEventListener('click', loadRemote);
-  window.addEventListener('online', function(){ if(sync.rol === 'familia') loadRemote(); else flush(); });
-  setInterval(function(){ if(sync.rol === 'familia') loadRemote(); else if(pendCount()) flush(); }, 120000);
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ if(sync.rol === 'familia') loadRemote(); else flush(); } });
+  window.addEventListener('online', function(){ if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); } });
+  setInterval(function(){ if(sync.rol !== 'familia' && pendCount()) flush(); }, 120000);
+  setInterval(function(){ if(sync.rol === 'familia') loadRemote(); }, 60000); // además de los avisos al instante
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); } } });
+
+  /* ---------- Ajustes compartidos: el principal los publica, la familia ve las mismas tablas ---------- */
+  var CFGSENT = 'midosis-cfg-enviada-v1';
+  function validCfg(c){
+    return !!(c && validRatio10(c.ratio10) && c.nph && validDoseNum(c.nph.desayuno) && validDoseNum(c.nph.dormir) &&
+      Array.isArray(c.bands) && c.bands.length && validateBands(c.bands).ok && typeof c.low === 'number' && isFinite(c.low));
+  }
+  function cfgObj(){
+    return {ratio10:state.ratio10, low:state.low, nph:{desayuno:state.doses.desayuno.nph, dormir:state.doses.dormir.nph},
+            bands:cloneBands(state.bands), version:APP_VERSION};
+  }
+  function viewCfg(){
+    if(typeof sync !== 'undefined' && sync && sync.rol === 'familia' && remote && validCfg(remote.config)) return remote.config;
+    var c = cfgObj(); c.bands = state.bands; return c;
+  }
+  function pushConfig(){
+    if(sync.rol !== 'principal' || !syncReady()) return Promise.resolve();
+    var c = cfgObj(), h = JSON.stringify(c);
+    try{ if(localStorage.getItem(CFGSENT) === h) return Promise.resolve(); }catch(e){}
+    return apiPost({clave:sync.clave, accion:'config', config:c}).then(function(res){
+      if(res && res.ok){ try{ localStorage.setItem(CFGSENT, h); }catch(e){} }
+    }, function(){});
+  }
+
+  /* ---------- Avisos en el celular (Firebase Cloud Messaging) ---------- */
+  var AVKEY = 'midosis-avisos-v1';
+  var avisos = (function(){
+    try{ var p = JSON.parse(localStorage.getItem(AVKEY) || 'null'); if(p && typeof p === 'object') return {on:!!p.on, nombre:String(p.nombre || ''), token:String(p.token || ''), cfg:p.cfg || null}; }catch(e){}
+    return {on:false, nombre:'', token:'', cfg:null};
+  })();
+  function saveAv(){ try{ localStorage.setItem(AVKEY, JSON.stringify(avisos)); }catch(e){} }
+  function avisosSoportados(){
+    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && (window.isSecureContext !== false);
+  }
+  function loadScript(src){
+    return new Promise(function(ok, ko){ var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = function(){ ko(new Error('red')); }; document.head.appendChild(sc); });
+  }
+  function cargarFirebase(){
+    if(window.firebase && window.firebase.messaging) return Promise.resolve();
+    return loadScript('vendor/firebase-app-compat.js').then(function(){ return loadScript('vendor/firebase-messaging-compat.js'); });
+  }
+  function obtenerToken(fb){
+    return cargarFirebase().then(function(){
+      return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; });
+    }).then(function(reg){
+      var app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(fb.config);
+      return firebase.messaging(app).getToken({vapidKey:fb.vapidKey, serviceWorkerRegistration:reg});
+    });
+  }
+  function avErr(code){
+    if(code === 'permiso') return 'Hay que permitir las notificaciones de MIDOSIS (Ajustes del celular → Notificaciones).';
+    if(code === 'sin-firebase') return 'La planilla todavía no tiene configurado Firebase (ver INSTRUCCIONES → Avisos al celular).';
+    if(code === 'soporte') return 'Este navegador no permite avisos. Usá Chrome; en iPhone, primero instalá MIDOSIS en la pantalla de inicio.';
+    if(code === 'clave') return 'La clave no es correcta.';
+    if(code === 'config') return 'Primero configurá la dirección y la clave de la planilla.';
+    if(code === 'red') return 'No se pudo conectar. Revisá internet y probá de nuevo.';
+    return 'No se pudo activar (' + code + ').';
+  }
+  function renderAv(){
+    var on = avisos.on && !!avisos.token;
+    $('push-on').textContent = on ? 'Volver a activar' : 'Activar avisos';
+    $('push-test').hidden = !on;
+    $('push-off').hidden = !on;
+    if(document.activeElement !== $('push-name')) $('push-name').value = avisos.nombre;
+  }
+  function suscribir(token, nombre){
+    return apiPost({clave:sync.clave, accion:'suscribir', token:token, nombre:nombre}).then(function(res){
+      if(!res || !res.ok) throw new Error((res && res.error) || 'error');
+    });
+  }
+  $('push-on').addEventListener('click', function(){
+    var msg = $('push-msg');
+    function bad(e){ msg.className = 'hint bad'; msg.textContent = avErr(e && e.message ? e.message : String(e)); }
+    if(!avisosSoportados()) return bad(new Error('soporte'));
+    if(!syncReady()) return bad(new Error('config'));
+    var nombre = $('push-name').value.trim().slice(0, 30) || 'Celular';
+    msg.className = 'hint'; msg.textContent = 'Activando…';
+    unlockAudio();
+    var perm;
+    try{ perm = Notification.permission === 'granted' ? Promise.resolve('granted') : Promise.resolve(Notification.requestPermission()); }
+    catch(e){ perm = Promise.reject(new Error('soporte')); }
+    var fb = null;
+    perm.then(function(p){
+      if(p !== 'granted') throw new Error('permiso');
+      return apiGet({clave:sync.clave, accion:'config_avisos'});
+    }).then(function(res){
+      if(!res || !res.ok) throw new Error(res && res.error === 'clave' ? 'clave' : 'red');
+      if(!res.firebase) throw new Error('sin-firebase');
+      fb = res.firebase;
+      return obtenerToken(fb);
+    }).then(function(token){
+      if(!token) throw new Error('token');
+      return suscribir(token, nombre).then(function(){
+        avisos = {on:true, nombre:nombre, token:token, cfg:fb}; saveAv(); renderAv();
+        msg.className = 'hint good'; msg.textContent = 'Listo ✓ Este celular recibe los avisos. Probá con "Mandar aviso de prueba".';
+      });
+    }).catch(bad);
+  });
+  $('push-test').addEventListener('click', function(){
+    var msg = $('push-msg');
+    msg.className = 'hint'; msg.textContent = 'Mandando…';
+    apiPost({clave:sync.clave, accion:'probar_aviso', token:avisos.token}).then(function(res){
+      if(res && res.ok){ msg.className = 'hint good'; msg.textContent = 'Enviado. Tiene que llegar en unos segundos (también al reloj).'; }
+      else { msg.className = 'hint bad'; msg.textContent = avErr((res && res.error) || 'error'); }
+    }, function(){ msg.className = 'hint bad'; msg.textContent = avErr('red'); });
+  });
+  $('push-off').addEventListener('click', function(){
+    var t = avisos.token;
+    avisos = {on:false, nombre:avisos.nombre, token:'', cfg:avisos.cfg}; saveAv(); renderAv();
+    $('push-msg').className = 'hint'; $('push-msg').textContent = 'Avisos desactivados en este celular.';
+    if(t && syncReady()) apiPost({clave:sync.clave, accion:'desuscribir', token:t}).catch(function(){});
+    try{ if(window.firebase && firebase.apps.length) firebase.messaging().deleteToken().catch(function(){}); }catch(e){}
+  });
+  // Al abrir: si el token de Firebase cambió, se vuelve a anotar el celular (sin pedir nada)
+  function refrescarAvisos(){
+    if(sync.rol !== 'familia' || !avisos.on || !avisos.cfg || !syncReady() || !avisosSoportados()) return;
+    if(Notification.permission !== 'granted') return;
+    obtenerToken(avisos.cfg).then(function(t){
+      if(t && t !== avisos.token) return suscribir(t, avisos.nombre || 'Celular').then(function(){ avisos.token = t; saveAv(); });
+    }).catch(function(){});
+  }
+  // Mensajes del service worker: llegó un aviso o se tocó la notificación → actualizar ya
+  if(navigator.serviceWorker && navigator.serviceWorker.addEventListener){
+    navigator.serviceWorker.addEventListener('message', function(e){
+      var m = e.data || {};
+      if((m.midosis === 'aviso' || m.midosis === 'abrir') && sync.rol === 'familia') loadRemote();
+    });
+  }
+  window.__midosisAviso = function(){ if(sync.rol === 'familia') return loadRemote(); }; // solo para pruebas
 
   timer = loadTimer();
   buildSwatches();
@@ -2586,7 +2920,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   updateHome();
   setInterval(updateHome, 20000);
   applyRole();
-  if(sync.rol === 'familia') loadRemote(); else flush();
+  if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); }
+  setTimeout(refrescarAvisos, 3000);
   if(timer && sync.rol !== 'familia'){ if(timer.end <= Date.now()) finishTimer(); else { showTimer(); runTick(); requestWake(); } }
   if(hipo && sync.rol !== 'familia'){
     if(hipo.end && hipo.end <= Date.now()) finishHipoTimer();
