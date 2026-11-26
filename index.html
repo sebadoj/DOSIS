@@ -753,7 +753,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   
     <div class="appver" aria-label="Versión de la app">
       <span class="av-name">MIDOSIS</span>
-      <span class="av-num">Versión <b id="app-ver">10</b> · <span id="app-date">20261125</span></span>
+      <span class="av-num">Versión <b id="app-ver">11</b> · <span id="app-date">20261125</span></span>
     </div>
   </section>
 
@@ -1083,7 +1083,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '10';
+  var APP_VERSION = '11';
   var APP_DATE = '20261125';
   var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
   var V3KEY = 'mi2sis-ajustes-v3';
@@ -2821,12 +2821,33 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(window.firebase && window.firebase.messaging) return Promise.resolve();
     return loadScript('vendor/firebase-app-compat.js').then(function(){ return loadScript('vendor/firebase-messaging-compat.js'); });
   }
-  function obtenerToken(fb){
-    return cargarFirebase().then(function(){
-      return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; });
+  // Cada paso tiene tiempo límite: si algo se traba, se avisa en qué paso (antes quedaba "Activando…" para siempre)
+  function conLimite(p, ms, code){
+    return new Promise(function(ok, ko){
+      var t = setTimeout(function(){ ko(new Error(code)); }, ms);
+      Promise.resolve(p).then(function(v){ clearTimeout(t); ok(v); }, function(e){ clearTimeout(t); ko(e); });
+    });
+  }
+  function obtenerToken(fb, paso){
+    paso = paso || function(){};
+    paso('Cargando Firebase…');
+    return conLimite(cargarFirebase(), 20000, 'carga').catch(function(e){ throw new Error(e && e.message === 'carga' ? 'carga' : 'carga'); })
+    .then(function(){
+      paso('Preparando MIDOSIS en este celular…');
+      return conLimite(navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }), 20000, 'sw')
+        .catch(function(e){ throw new Error(e && e.message === 'sw' ? 'sw' : 'sw-error'); });
     }).then(function(reg){
-      var app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(fb.config);
-      return firebase.messaging(app).getToken({vapidKey:fb.vapidKey, serviceWorkerRegistration:reg});
+      var sup = (firebase.messaging && firebase.messaging.isSupported) ? firebase.messaging.isSupported() : true;
+      return Promise.resolve(sup).then(function(si){
+        if(si === false) throw new Error('soporte');
+        paso('Registrando el celular en Firebase…');
+        var app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(fb.config);
+        return conLimite(firebase.messaging(app).getToken({vapidKey:fb.vapidKey, serviceWorkerRegistration:reg}), 30000, 'fcm-tiempo')
+          .catch(function(e){
+            if(e && /^(fcm-tiempo|soporte)$/.test(e.message)) throw e;
+            throw new Error('fcm:' + String((e && (e.code || e.message)) || 'error').slice(0, 80));
+          });
+      });
     });
   }
   function avErr(code){
@@ -2835,7 +2856,13 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(code === 'soporte') return 'Este navegador no permite avisos. Usá Chrome; en iPhone, primero instalá MIDOSIS en la pantalla de inicio.';
     if(code === 'clave') return 'La clave no es correcta.';
     if(code === 'config') return 'Primero configurá la dirección y la clave de la planilla.';
-    if(code === 'red') return 'No se pudo conectar. Revisá internet y probá de nuevo.';
+    if(code === 'red') return 'No se pudo conectar con la planilla. Revisá internet y probá de nuevo.';
+    if(code === 'tiempo') return 'La planilla no respondió a tiempo. Revisá internet y probá de nuevo.';
+    if(code === 'permiso-tiempo') return 'No se contestó el pedido de permiso de notificaciones. Tocá de nuevo "Activar avisos" y elegí Permitir.';
+    if(code === 'carga') return 'No se pudo cargar Firebase. Cerrá MIDOSIS, abrila de nuevo con buena conexión y probá otra vez.';
+    if(code === 'sw' || code === 'sw-error') return 'Se trabó al preparar MIDOSIS en este celular. Abrila desde el ícono instalado o desde Chrome (no desde un link de WhatsApp, Instagram o Gmail), en la dirección sebadoj.github.io/DOSIS. Si sigue igual: Chrome → ⋮ → Configuración → Configuración de sitios → Todos los sitios → sebadoj.github.io → Borrar datos, y volvé a abrir MIDOSIS.';
+    if(code === 'fcm-tiempo') return 'Firebase no respondió. Suele pasar con bloqueadores de anuncios, "DNS privado" (Ajustes → Conexiones → DNS privado: Automático o Desactivado) o el ahorro de datos. Desactivalos y probá de nuevo.';
+    if(String(code).indexOf('fcm:') === 0) return 'Firebase rechazó el registro de este celular (' + String(code).slice(4) + '). Probá en Chrome actualizado; si dice "permission-blocked", habilitá las notificaciones de MIDOSIS en los ajustes del celular.';
     return 'No se pudo activar (' + code + ').';
   }
   function renderAv(){
@@ -2848,7 +2875,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   function suscribir(token, nombre){
     return apiPost({clave:sync.clave, accion:'suscribir', token:token, nombre:nombre}).then(function(res){
       if(!res || !res.ok) throw new Error((res && res.error) || 'error');
-    });
+    }, function(e){ throw new Error(e && e.message === 'tiempo' ? 'tiempo' : 'red'); });
   }
   $('push-on').addEventListener('click', function(){
     var msg = $('push-msg');
@@ -2856,27 +2883,31 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(!avisosSoportados()) return bad(new Error('soporte'));
     if(!syncReady()) return bad(new Error('config'));
     var nombre = $('push-name').value.trim().slice(0, 30) || 'Celular';
-    msg.className = 'hint'; msg.textContent = 'Activando…';
+    function paso(t){ msg.className = 'hint'; msg.textContent = t; }
+    var btn = this; btn.disabled = true;
+    paso('Pidiendo permiso de notificaciones…');
     unlockAudio();
     var perm;
-    try{ perm = Notification.permission === 'granted' ? Promise.resolve('granted') : Promise.resolve(Notification.requestPermission()); }
+    try{ perm = Notification.permission === 'granted' ? Promise.resolve('granted') : conLimite(Notification.requestPermission(), 120000, 'permiso-tiempo'); }
     catch(e){ perm = Promise.reject(new Error('soporte')); }
     var fb = null;
     perm.then(function(p){
       if(p !== 'granted') throw new Error('permiso');
-      return apiGet({clave:sync.clave, accion:'config_avisos'});
+      paso('Leyendo la configuración de la planilla…');
+      return apiGet({clave:sync.clave, accion:'config_avisos'}).catch(function(e){ throw new Error(e && e.message === 'tiempo' ? 'tiempo' : 'red'); });
     }).then(function(res){
       if(!res || !res.ok) throw new Error(res && res.error === 'clave' ? 'clave' : 'red');
       if(!res.firebase) throw new Error('sin-firebase');
       fb = res.firebase;
-      return obtenerToken(fb);
+      return obtenerToken(fb, paso);
     }).then(function(token){
       if(!token) throw new Error('token');
+      paso('Anotando el celular en la planilla…');
       return suscribir(token, nombre).then(function(){
         avisos = {on:true, nombre:nombre, token:token, cfg:fb}; saveAv(); renderAv();
         msg.className = 'hint good'; msg.textContent = 'Listo ✓ Este celular recibe los avisos. Probá con "Mandar aviso de prueba".';
       });
-    }).catch(bad);
+    }).catch(bad).then(function(){ btn.disabled = false; });
   });
   $('push-test').addEventListener('click', function(){
     var msg = $('push-msg');
