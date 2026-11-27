@@ -91,32 +91,39 @@ Los avisos los manda **Firebase** (de Google, gratis). Se configura una sola vez
 
 **Cómo funciona el aviso de los 15 minutos de HIPO:** lo manda el celular de Juane cuando termina su cuenta. Si ese celular no lo pudo mandar (por ejemplo, MIDOSIS quedó en segundo plano), lo manda la planilla con un temporizador de Google, que puede demorarse unos minutos. Con MIDOSIS abierta en el celular de la familia, la cuenta y la alarma son exactas. Con MIDOSIS cerrada, lo que suena es la notificación del celular: con el sonido de notificación, no con la alarma larga.
 
-## 8. Tabla de alimentos y foto del plato (versión 12)
-**Hoja Alimentos.** MIDOSIS arma la comida con una tabla propia: cuántos gramos de carbohidratos tiene cada alimento. Se carga de dos maneras, y las dos quedan iguales:
-- En el celular de Juane: Personalizar → **Tabla de alimentos** → Desbloquear (contraseña de Juane o MamaPapa) → **Agregar alimento** → **Guardar alimentos**.
-- En la compu: hoja **Alimentos** de la planilla, una fila por alimento:
+## 8. Tabla de alimentos (hoja COMIDAS) y foto del plato (versiones 12 y 13)
+**Desde la versión 13** la tabla se llama **COMIDAS**: es una pestaña propia en MIDOSIS (DOSIS / COMIDAS, arriba de todo) y una hoja de la planilla con ese nombre. Si tenías la hoja **Alimentos** de la versión 12, el script la renombra solo y le suma las columnas **Grupo** y **Fuente** sin tocar lo que ya había. La primera vez que el celular de Juane abre la versión 13 carga la tabla inicial (141 alimentos del plan de la nutricionista, la guía Roche y tablas rioplatenses) y queda anotado en el registro como **Carga inicial de comidas**. Lo marcado *revisar con la nutricionista* conviene confirmarlo con ella.
 
-| ID (no tocar) | Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g) |
-|---|---|---|---|---|
-| *(lo completa el script)* | Arroz blanco cocido | g | 100 | *(el valor de ustedes)* |
-| | Pan | unidad | 1 | *(el valor de ustedes)* |
+**Hoja COMIDAS.** MIDOSIS arma la comida con una tabla propia: cuántos gramos de carbohidratos tiene cada alimento. Se carga de dos maneras, y las dos quedan iguales:
+- En el celular de Juane: pestaña **COMIDAS** → Desbloquear para editar (contraseña de Juane o MamaPapa) → **Agregar alimento** → **Guardar alimentos**.
+- En la compu: hoja **COMIDAS** de la planilla, una fila por alimento:
+
+| ID (no tocar) | Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g) | Grupo | Fuente |
+|---|---|---|---|---|---|---|
+| *(lo completa el script)* | Arroz blanco cocido | g | 140 | 30 | Cereales, pastas y papas | Nutricionista |
+| | Pan de molde (1 feta) | unidad | 1 | 15 | Panes y galletitas | Nutricionista |
+
+Grupo y Fuente son opcionales.
 
 - **Medida:** `g` (se pesa) o `unidad` (un pan, una banana, una galletita). Para "4 galletitas = X g", poné unidad · 4 · X.
 - Números con **una decimal como máximo** (coma o punto). Un alimento por gramos no puede tener más carbohidratos que su peso: MIDOSIS no usa esa fila y avisa.
 - La columna **ID** la llena el script. No la cambies. Para borrar un alimento, borrá la fila entera (clic derecho → Eliminar fila).
 - Los cambios hechos a mano en la hoja le llegan al celular de Juane cuando abre MIDOSIS, y quedan anotados en el registro como **Cambio de alimentos · por Planilla** (con mail y aviso a la familia). Los cambios desde MIDOSIS quedan como **Cambio de alimentos · por Juane** (o Mamá/Papá).
-- Si una fila tiene datos incompletos o raros, MIDOSIS avisa en Personalizar → Tabla de alimentos qué fila es y por qué. Esa fila no se usa.
+- Si una fila tiene datos incompletos o raros, MIDOSIS avisa en la pestaña COMIDAS qué fila es y por qué. Esa fila no se usa.
 
 **Armar la comida.** En Desayuno, Almuerzo, Merienda, Cena y Colación: **+ Agregar alimento** → elegir de la tabla → escribir los gramos o unidades. MIDOSIS suma los carbohidratos (redondeado para abajo) y llena **Carbohidratos de la comida**; ese número se puede cambiar a mano antes de OK. Lo que comió queda en la columna **Comida** del registro, en el mail y en el aviso.
 
 **Foto del plato.** **Sacar foto** o **Foto de la galería** en la misma pantalla. La foto se achica en el celular y se guarda en Drive: en la carpeta compartida cuyo link pegues en `CARPETA_FOTOS_LINK` (arriba de todo en el script), o, si lo dejás vacío, en la carpeta **MIDOSIS fotos** que el script crea al lado de la planilla. La dirección queda en la columna **Foto**, el mail la muestra y la familia la abre con **Ver foto del plato** (con una cuenta de Google que tenga acceso a la carpeta compartida). Sin internet, la foto queda en el celular y sube sola después; el registro de la dosis no espera a la foto.
+
+## Actualizar a la versión 13 (si ya tenías el script instalado)
+Igual que para la versión 12 (abajo): pegá el `Codigo.gs` nuevo conservando **tus dos claves**, **los tres datos de Firebase** y **`CARPETA_FOTOS_LINK`**, ejecutá **configurar** y publicá **Nueva versión**. La hoja **Alimentos** pasa a llamarse **COMIDAS** y suma las columnas Grupo y Fuente sola. Si venís de la versión 11, hacé también el permiso de Drive del paso 4 de abajo.
 
 ## Actualizar a la versión 12 (si ya tenías el script instalado)
 1. Abrí la planilla → **Extensiones → Apps Script**.
 2. Copiá a un costado **tus dos claves** y **los tres datos de Firebase** (`FIREBASE_WEB`, `FIREBASE_VAPID` entre comillas simples, `FIREBASE_CUENTA`).
 3. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a poner las claves y los datos de Firebase.
    - **Carpeta de las fotos:** en Drive, clic derecho en la carpeta compartida de la familia → **Compartir → Copiar vínculo**, y pegalo entre las comillas de `var CARPETA_FOTOS_LINK = '';`. Si preferís que no se mezclen con el resto, creá adentro una subcarpeta (ej: *Fotos MIDOSIS*) y pegá el link de esa: hereda el mismo acceso.
-4. Guardá → elegí la función **configurar** → **Ejecutar**. Google pide un permiso nuevo: **ver y administrar archivos de Drive** (para guardar las fotos). Configuración avanzada → Ir a MIDOSIS → **Permitir**. Se crea la hoja **Alimentos** (y la carpeta **MIDOSIS fotos** solo si dejaste el link vacío). Si el link está mal, **configurar** lo avisa con un error que dice qué hacer.
+4. Guardá → elegí la función **configurar** → **Ejecutar**. Google pide un permiso nuevo: **ver y administrar archivos de Drive** (para guardar las fotos). Configuración avanzada → Ir a MIDOSIS → **Permitir**. Se crea la hoja **COMIDAS** (y la carpeta **MIDOSIS fotos** solo si dejaste el link vacío). Si el link está mal, **configurar** lo avisa con un error que dice qué hacer.
 5. **Implementar → Administrar implementaciones** → lápiz → Versión: **Nueva versión** → Implementar. La dirección no cambia.
 6. La hoja Registro suma sola las columnas **Comida** y **Foto** con el primer registro nuevo.
 

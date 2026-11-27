@@ -531,6 +531,18 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
 .sheet .bigsum{font-size:20px;font-weight:800;color:var(--ink);line-height:1.3}
 
 /* Registro: hipoglicemias en rojo */
+/* v13: pestañas DOSIS / COMIDAS, grupos y fuentes */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.tab{appearance:none;border:0;border-radius:12px;padding:12px 8px;font:800 15px var(--font-body);letter-spacing:.08em;color:var(--muted);background:transparent;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.gchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchips .chip{white-space:nowrap;flex:0 0 auto}
+.alim-gh{font:800 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}
+.alim-row .af{grid-column:1;grid-row:3;font:500 11px var(--font-body);color:var(--muted)}
+.alim-row .af.rev{color:var(--warn)}
+.al-pick .alf{font:500 11px var(--font-body);color:var(--muted)}
+.al-pick .alf.rev{color:var(--warn)}
 /* v12: tabla de alimentos, armado de la comida y foto del plato */
 .plate{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px}
 .plate-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -652,6 +664,11 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     </button>
   </header>
 
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab fx" type="button" role="tab" id="tab-dosis" aria-selected="true" aria-controls="view-home">DOSIS</button>
+    <button class="tab fx" type="button" role="tab" id="tab-comidas" aria-selected="false" aria-controls="view-comidas">COMIDAS</button>
+  </nav>
+
   <section class="card panel" id="panel" hidden aria-label="Personalizar">
     <div class="panel-head">
       <h2>Personalizar</h2>
@@ -738,37 +755,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       <p class="hint" id="dose-msg" role="status"></p>
     </div>
 
-    <div class="group" id="grp-alim">
+    <div class="group" id="grp-alim-link">
       <div class="label">Tabla de alimentos</div>
-      <p class="hint">Cuántos gramos de carbohidratos tiene cada alimento, para armar las comidas. También se puede cargar en la hoja <b>Alimentos</b> de la planilla. Cambiala solo con valores confiables (etiqueta del producto o tu equipo de salud).</p>
-      <p class="hint" id="alim-st" role="status"></p>
-      <input class="num-in txt-in" id="alim-q" type="search" placeholder="Buscar en la tabla" autocomplete="off" aria-label="Buscar en la tabla de alimentos" hidden>
-      <div id="alim-rows"></div>
-      <div class="chips" id="alim-lockchips"><button class="chip fx" type="button" id="alim-unlock">Desbloquear para editar</button></div>
-      <div class="alim-form" id="alim-form" hidden>
-        <label class="hint" for="af-n">Alimento</label>
-        <input class="num-in txt-in" id="af-n" type="text" maxlength="60" autocomplete="off" placeholder="Ej: Arroz blanco cocido">
-        <div class="chips" role="group" aria-label="Medida">
-          <button class="chip fx" type="button" data-af-t="g" aria-pressed="true">Por gramos</button>
-          <button class="chip fx" type="button" data-af-t="u" aria-pressed="false">Por unidad</button>
-        </div>
-        <div class="two">
-          <label class="hint"><span id="af-b-lbl">Cantidad (g)</span><input class="num-in" id="af-b" type="text" inputmode="decimal" autocomplete="off"></label>
-          <label class="hint">Carbohidratos (g)<input class="num-in" id="af-c" type="text" inputmode="decimal" autocomplete="off"></label>
-        </div>
-        <p class="hint" id="af-ej"></p>
-        <p class="hint bad" id="af-msg" role="alert"></p>
-        <div class="chips">
-          <button class="btn primary fx" type="button" id="af-ok">Agregar a la lista</button>
-          <button class="btn fx" type="button" id="af-cancel">Cancelar</button>
-        </div>
-      </div>
-      <div class="actions-row chips" id="alim-actions" hidden>
-        <button class="chip fx" type="button" id="alim-new">Agregar alimento</button>
-        <button class="btn primary fx" type="button" id="alim-save">Guardar alimentos</button>
-        <button class="btn fx" type="button" id="alim-discard">Descartar</button>
-      </div>
-      <p class="hint" id="alim-msg" role="status"></p>
+      <p class="hint">La tabla de alimentos (gramos de carbohidratos de cada comida) está en la pestaña <b>COMIDAS</b>.</p>
+      <div class="chips"><button class="chip fx" type="button" id="go-comidas">Abrir COMIDAS</button></div>
     </div>
 
     <div class="group">
@@ -825,7 +815,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   
     <div class="appver" aria-label="Versión de la app">
       <span class="av-name">MIDOSIS</span>
-      <span class="av-num">Versión <b id="app-ver">12</b> · <span id="app-date">20261127</span></span>
+      <span class="av-num">Versión <b id="app-ver">13</b> · <span id="app-date">20261127</span></span>
     </div>
   </section>
 
@@ -979,6 +969,53 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         </div>
       </div>
       <button class="btn primary block fx" id="c-ok" type="button" disabled>OK</button>
+    </section>
+  </div>
+
+  <!-- COMIDAS (tabla de alimentos) -->
+  <div class="view" id="view-comidas" hidden>
+    <section class="card" aria-label="Comidas">
+      <div class="bigtitle">
+        <span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg></span>
+        <div class="mask"><h2>COMIDAS</h2></div>
+      </div>
+      <div id="grp-alim">
+        <p class="hint">Cuántos gramos de carbohidratos tiene cada alimento. Con esto se arman las comidas y MIDOSIS calcula la porción que comés: si 140 g de arroz son 30 g de CH, 70 g son 15 g. También se carga en la hoja <b>COMIDAS</b> de la planilla. Cambiala solo con valores confiables (la nutricionista o la etiqueta del producto).</p>
+        <p class="hint">Fuentes: primero el plan de la nutricionista, después la guía Roche; lo marcado <b>revisar</b> sale de tablas rioplatenses y conviene confirmarlo con la nutricionista.</p>
+        <p class="hint" id="alim-st" role="status"></p>
+        <input class="num-in txt-in" id="alim-q" type="search" placeholder="Buscar (ej: arroz, banana)" autocomplete="off" aria-label="Buscar en la tabla de alimentos">
+        <div class="chips gchips" id="alim-grupos" role="group" aria-label="Grupos"></div>
+        <div id="alim-rows"></div>
+        <div class="chips" id="alim-lockchips"><button class="chip fx" type="button" id="alim-unlock">Desbloquear para editar</button></div>
+        <div class="alim-form" id="alim-form" hidden>
+          <label class="hint" for="af-n">Alimento</label>
+          <input class="num-in txt-in" id="af-n" type="text" maxlength="60" autocomplete="off" placeholder="Ej: Arroz blanco cocido">
+          <div class="chips" role="group" aria-label="Medida">
+            <button class="chip fx" type="button" data-af-t="g" aria-pressed="true">Por gramos</button>
+            <button class="chip fx" type="button" data-af-t="u" aria-pressed="false">Por unidad</button>
+          </div>
+          <div class="two">
+            <label class="hint"><span id="af-b-lbl">Cantidad (g)</span><input class="num-in" id="af-b" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="hint">Carbohidratos (g)<input class="num-in" id="af-c" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <label class="hint" for="af-g">Grupo</label>
+          <select class="num-in txt-in" id="af-g"></select>
+          <label class="hint" for="af-f">Fuente (de dónde sale el valor)</label>
+          <input class="num-in txt-in" id="af-f" type="text" maxlength="120" autocomplete="off" placeholder="Ej: Nutricionista, etiqueta del paquete">
+          <p class="hint" id="af-ej"></p>
+          <p class="hint bad" id="af-msg" role="alert"></p>
+          <div class="chips">
+            <button class="btn primary fx" type="button" id="af-ok">Agregar a la lista</button>
+            <button class="btn fx" type="button" id="af-cancel">Cancelar</button>
+          </div>
+        </div>
+        <div class="actions-row chips" id="alim-actions" hidden>
+          <button class="chip fx" type="button" id="alim-new">Agregar alimento</button>
+          <button class="btn primary fx" type="button" id="alim-save">Guardar alimentos</button>
+          <button class="btn fx" type="button" id="alim-discard">Descartar</button>
+        </div>
+        <p class="hint" id="alim-msg" role="status"></p>
+      </div>
     </section>
   </div>
 </div>
@@ -1190,7 +1227,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '12';
+  var APP_VERSION = '13';
   var APP_DATE = '20261127';
   var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
   var V3KEY = 'mi2sis-ajustes-v3';
@@ -1979,13 +2016,20 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     }, 600);
   }
   function swapView(id){
-    ['view-home','view-meal','view-hipo','view-col'].forEach(function(v){ $(v).hidden = (v !== id); });
+    ['view-home','view-meal','view-hipo','view-col','view-comidas'].forEach(function(v){ $(v).hidden = (v !== id); });
+    // Las pestañas se ven en Inicio y en COMIDAS (no en medio de una comida o de una HIPO)
+    $('tabs').hidden = !(id === 'view-home' || id === 'view-comidas');
+    $('tab-dosis').setAttribute('aria-selected', id === 'view-comidas' ? 'false' : 'true');
+    $('tab-comidas').setAttribute('aria-selected', id === 'view-comidas' ? 'true' : 'false');
+    if(id === 'view-comidas'){ renderAlim(); syncAlim(); }
     var el = $(id);
     el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
     window.scrollTo(0, 0);
     if(id === 'view-home') updateHome();
   }
   $('btn-back').addEventListener('click', function(){ swapView('view-home'); });
+  $('tab-dosis').addEventListener('click', function(){ swapView('view-home'); });
+  $('tab-comidas').addEventListener('click', function(){ swapView('view-comidas'); });
 
   var input = $('glicemia');
   var mTrend = makeTrend('m-trend');
@@ -2656,7 +2700,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(Math.abs(it.b * 10 - d10(it.b)) > 1e-6 || Math.abs(it.c * 10 - d10(it.c)) > 1e-6) return false;
     return !alimMotivo(it.n, it.t, d10(it.b), d10(it.c));
   }
-  function cleanItem(it){ return {id:String(it.id), n:String(it.n).trim(), t:it.t, b:d10(it.b) / 10, c:d10(it.c) / 10}; }
+  function txtCorto(x, max){ return String(x === null || x === undefined ? '' : x).replace(/\s+/g, ' ').trim().slice(0, max); }
+  function cleanItem(it){ return {id:String(it.id), n:String(it.n).trim(), t:it.t, b:d10(it.b) / 10, c:d10(it.c) / 10, g:txtCorto(it.g, 40), f:txtCorto(it.f, 120)}; }
+  var GRUPOS = ['Panes y galletitas', 'Cereales, pastas y papas', 'Legumbres', 'Leche y yogur', 'Quesos, carnes y huevo', 'Verduras', 'Frutas', 'Platos y comidas', 'Dulces y postres', 'Snacks y otros'];
+  function esRevisar(it){ return /revisar/i.test(it.f || ''); }
   function cleanList(a){ return Array.isArray(a) ? a.filter(itemOk).map(cleanItem) : []; }
   function unidades(q10){ return q10 === 10 ? 'unidad' : 'unidades'; }
   function refTxt(it){ return fmtDec(d10(it.b)) + (it.t === 'g' ? ' g' : ' ' + unidades(d10(it.b))) + ' = ' + fmtDec(d10(it.c)) + ' g CH'; }
@@ -2675,11 +2722,34 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     try{
       var p = JSON.parse(localStorage.getItem(ALIMKEY) || 'null');
       if(p && Array.isArray(p.items)) return {items:cleanList(p.items), pend:Array.isArray(p.pend) ? p.pend : [], srv:!!p.srv,
-        inval:Array.isArray(p.inval) ? p.inval : [], at:String(p.at || ''), err:''};
+        inval:Array.isArray(p.inval) ? p.inval : [], at:String(p.at || ''), err:'', seed:String(p.seed || '')};
     }catch(e){}
-    return {items:[], pend:[], srv:false, inval:[], at:'', err:''};
+    return {items:[], pend:[], srv:false, inval:[], at:'', err:'', seed:''};
   })();
-  function saveAlim(){ try{ localStorage.setItem(ALIMKEY, JSON.stringify({items:alim.items, pend:alim.pend, srv:alim.srv, inval:alim.inval, at:alim.at})); }catch(e){} }
+  function saveAlim(){ try{ localStorage.setItem(ALIMKEY, JSON.stringify({items:alim.items, pend:alim.pend, srv:alim.srv, inval:alim.inval, at:alim.at, seed:alim.seed})); }catch(e){} }
+
+  /* ---------- Tabla inicial (v13): plan de la nutricionista, guía Roche y tablas rioplatenses ----------
+     Se carga una sola vez por celular (no en los de la familia). IDs fijos "base-…": si se vuelve a mandar, no se duplica. */
+  var SEMILLA_V = 'v13';
+  var SEMILLA = [{"id":"base-pan-molde","n":"Pan de molde o lactal (1 feta)","t":"u","b":1,"c":15,"g":"Panes y galletitas","f":"Nutricionista (plan de Juan)"},{"id":"base-galletas-arroz","n":"Galletas de arroz","t":"u","b":2,"c":15,"g":"Panes y galletitas","f":"Nutricionista (plan de Juan)"},{"id":"base-galletas-agua","n":"Galletas al agua o de salvado (chicas)","t":"u","b":5,"c":15,"g":"Panes y galletitas","f":"Nutricionista (plan de Juan)"},{"id":"base-grisines","n":"Grisines","t":"u","b":5,"c":15,"g":"Panes y galletitas","f":"Nutricionista (plan de Juan)"},{"id":"base-bizcochuelo-edulc","n":"Bizcochuelo con edulcorante (triángulo 11×10×5 cm)","t":"u","b":1,"c":15,"g":"Panes y galletitas","f":"Nutricionista (plan de Juan)"},{"id":"base-pan-flauta-g","n":"Pan flauta, felipe o marsellés (por gramos)","t":"g","b":100,"c":57,"g":"Panes y galletitas","f":"ARGENFOOD (UNLu) · revisar con la nutricionista"},{"id":"base-pan-flauta-reb","n":"Pan flauta (1 rebanada de 20 g)","t":"u","b":1,"c":11.4,"g":"Panes y galletitas","f":"ARGENFOOD + medidas de la UBA · revisar con la nutricionista"},{"id":"base-pan-hamburguesa","n":"Pan de hamburguesa, chivito o pancho (1 unidad)","t":"u","b":1,"c":30,"g":"Panes y galletitas","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-tostadas","n":"Tostadas de paquete","t":"g","b":30,"c":20,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-galletitas-dulces","n":"Galletitas dulces secas (tipo María)","t":"g","b":30,"c":20,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-galletitas-rellenas","n":"Galletitas rellenas","t":"g","b":30,"c":20,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-medialuna-chica","n":"Medialuna chica","t":"u","b":1,"c":15,"g":"Panes y galletitas","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-croissant","n":"Croissant o medialuna grande (≈ 60 g)","t":"g","b":61,"c":35,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-bizcochitos-grasa","n":"Bizcochitos de grasa","t":"u","b":2,"c":15,"g":"Panes y galletitas","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-factura","n":"Factura con dulce (1 unidad)","t":"u","b":1,"c":30,"g":"Panes y galletitas","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-bizcochuelo","n":"Bizcochuelo común sin relleno (1/16)","t":"u","b":1,"c":15,"g":"Panes y galletitas","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-panqueque","n":"Panqueque solo (chico, 15 cm)","t":"u","b":2,"c":15,"g":"Panes y galletitas","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-panqueque-avena","n":"Panqueque de avena (3 cucharadas de avena)","t":"u","b":1,"c":10,"g":"Panes y galletitas","f":"Nutricionista (plan de Juan)"},{"id":"base-copos","n":"Copos de maíz o cereal sin azúcar","t":"g","b":30,"c":20,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-cereal-choco","n":"Cereal chocolatado (arroz inflado)","t":"g","b":30,"c":24,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-granola","n":"Granola o muesli","t":"g","b":30,"c":20,"g":"Panes y galletitas","f":"Guía Roche"},{"id":"base-arroz","n":"Arroz blanco, parboiled o integral cocido","t":"g","b":140,"c":30,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan) (1 taza = 30 g; 1 taza ≈ 140 g, UBA)"},{"id":"base-fideos","n":"Fideos o tallarines cocidos","t":"g","b":70,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan) (½ taza ≈ 70 g)"},{"id":"base-fideos-tuco","n":"Fideos con tuco (salsa de tomate)","t":"g","b":275,"c":47.5,"g":"Cereales, pastas y papas","f":"Guía Roche"},{"id":"base-noquis","n":"Ñoquis","t":"u","b":12,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (¾ taza) e Intramed (12 unidades) · revisar con la nutricionista"},{"id":"base-pastas-rellenas","n":"Ravioles o capeletis","t":"u","b":10,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan)"},{"id":"base-ravioles-g","n":"Ravioles cocidos (por gramos)","t":"g","b":200,"c":52,"g":"Cereales, pastas y papas","f":"Guía Roche"},{"id":"base-canelones","n":"Canelones con salsa blanca (3 ≈ 250 g)","t":"g","b":250,"c":27,"g":"Cereales, pastas y papas","f":"Guía Roche"},{"id":"base-polenta","n":"Polenta cocida","t":"g","b":100,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan) (½ taza ≈ 100 g)"},{"id":"base-papa","n":"Papa hervida o al horno","t":"g","b":80,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan)"},{"id":"base-pure","n":"Puré de papas","t":"g","b":100,"c":15,"g":"Cereales, pastas y papas","f":"Intercambios argentinos (½ taza ≈ 100 g) · revisar con la nutricionista"},{"id":"base-papas-fritas","n":"Papas fritas","t":"g","b":60,"c":20,"g":"Cereales, pastas y papas","f":"Guía Roche"},{"id":"base-boniato","n":"Boniato (1 mediano)","t":"u","b":1,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan)"},{"id":"base-boniato-g","n":"Boniato hervido (por gramos)","t":"g","b":100,"c":21.7,"g":"Cereales, pastas y papas","f":"ARGENFOOD (UNLu) · revisar con la nutricionista"},{"id":"base-choclo","n":"Choclo en grano","t":"g","b":100,"c":15,"g":"Cereales, pastas y papas","f":"Nutricionista (plan de Juan)"},{"id":"base-lentejas","n":"Lentejas cocidas","t":"g","b":100,"c":15,"g":"Legumbres","f":"Nutricionista (plan de Juan)"},{"id":"base-porotos","n":"Porotos cocidos","t":"g","b":100,"c":15,"g":"Legumbres","f":"Nutricionista (plan de Juan)"},{"id":"base-garbanzos","n":"Garbanzos cocidos","t":"g","b":100,"c":15,"g":"Legumbres","f":"Nutricionista (plan de Juan)"},{"id":"base-leche","n":"Leche (1 ml ≈ 1 g)","t":"g","b":250,"c":15,"g":"Leche y yogur","f":"Nutricionista (plan de Juan)"},{"id":"base-chocolatada-light","n":"Leche chocolatada light (1 ml ≈ 1 g)","t":"g","b":250,"c":15,"g":"Leche y yogur","f":"Nutricionista (plan de Juan)"},{"id":"base-yogur-light","n":"Yogur light o sin azúcar (pote de 180 g)","t":"g","b":180,"c":15,"g":"Leche y yogur","f":"Nutricionista (plan de Juan)"},{"id":"base-yogur-natural","n":"Yogur natural sin azúcar","t":"g","b":125,"c":5,"g":"Leche y yogur","f":"Guía Roche"},{"id":"base-yogur-azucarado","n":"Yogur con azúcar o de sabores","t":"g","b":125,"c":15,"g":"Leche y yogur","f":"Guía Roche"},{"id":"base-postrecito","n":"Postrecito tipo petit suisse","t":"g","b":55,"c":10,"g":"Leche y yogur","f":"Guía Roche"},{"id":"base-flan","n":"Flan casero con azúcar","t":"g","b":125,"c":25,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-postre-vainilla","n":"Postre de vainilla con azúcar","t":"g","b":125,"c":25,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-arroz-leche","n":"Arroz con leche","t":"g","b":100,"c":12,"g":"Dulces y postres","f":"Intercambios argentinos (½ taza ≈ 100 g) · revisar con la nutricionista"},{"id":"base-helado-bocha","n":"Helado de crema (1 bocha ≈ ½ taza)","t":"u","b":1,"c":15,"g":"Dulces y postres","f":"Intercambios argentinos (Intramed) · revisar con la nutricionista"},{"id":"base-helado-copa","n":"Helado de crema (copa de 160 ml)","t":"u","b":1,"c":35,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-queso-horma","n":"Queso de horma (dambo, colonia)","t":"g","b":54,"c":0.8,"g":"Quesos, carnes y huevo","f":"Guía Roche"},{"id":"base-queso-sandwich","n":"Queso de sándwich (fetas)","t":"g","b":58,"c":2.2,"g":"Quesos, carnes y huevo","f":"Guía Roche"},{"id":"base-queso-blanco","n":"Queso blanco o ricota","t":"g","b":150,"c":5,"g":"Quesos, carnes y huevo","f":"Guía Roche"},{"id":"base-jamon","n":"Jamón cocido","t":"g","b":100,"c":3,"g":"Quesos, carnes y huevo","f":"Tabla UNICEN · revisar con la nutricionista"},{"id":"base-carne","n":"Carne vacuna (vacío, nalga, cuadril)","t":"g","b":100,"c":0,"g":"Quesos, carnes y huevo","f":"Nutricionista (plan de Juan) (no se cuenta)"},{"id":"base-pollo","n":"Pollo sin piel","t":"g","b":100,"c":0,"g":"Quesos, carnes y huevo","f":"Nutricionista (plan de Juan) (no se cuenta)"},{"id":"base-pescado","n":"Pescado (merluza, brótola, abadejo, salmón)","t":"g","b":100,"c":0,"g":"Quesos, carnes y huevo","f":"Nutricionista (plan de Juan) (no se cuenta)"},{"id":"base-huevo","n":"Huevo (1 unidad)","t":"u","b":1,"c":0.7,"g":"Quesos, carnes y huevo","f":"Tabla UNICEN (1,4 g cada 100 g; huevo ≈ 50 g) · revisar con la nutricionista"},{"id":"base-aceite","n":"Aceite de oliva o canola","t":"g","b":15,"c":0,"g":"Quesos, carnes y huevo","f":"Nutricionista (plan de Juan) (no se cuenta)"},{"id":"base-arvejas","n":"Arvejas","t":"g","b":100,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-zanahoria","n":"Zanahoria","t":"g","b":100,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-zapallo","n":"Zapallo cocido","t":"g","b":200,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-zapallitos","n":"Zapallitos","t":"g","b":200,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-esparragos","n":"Espárragos","t":"u","b":7,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-remolacha","n":"Remolacha cocida (1 mediana)","t":"u","b":1,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-brocoli","n":"Brócoli cocido","t":"g","b":300,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan) (2 tazas ≈ 300 g)"},{"id":"base-chauchas","n":"Chauchas cocidas (½ taza)","t":"u","b":1,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-chauchas-g","n":"Chauchas (por gramos)","t":"g","b":200,"c":10,"g":"Verduras","f":"Guía Roche"},{"id":"base-berenjena","n":"Berenjena (1 mediana)","t":"u","b":1,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-tomate","n":"Tomate (1 mediano)","t":"u","b":1,"c":10,"g":"Verduras","f":"Nutricionista (plan de Juan)"},{"id":"base-tomate-g","n":"Tomate (por gramos)","t":"g","b":300,"c":10,"g":"Verduras","f":"Guía Roche"},{"id":"base-acelga","n":"Acelga cruda","t":"g","b":100,"c":3.9,"g":"Verduras","f":"ARGENFOOD (UNLu) · revisar con la nutricionista"},{"id":"base-espinaca","n":"Espinaca hervida","t":"g","b":100,"c":0.7,"g":"Verduras","f":"ARGENFOOD (UNLu) · revisar con la nutricionista"},{"id":"base-coliflor","n":"Coliflor","t":"g","b":300,"c":10,"g":"Verduras","f":"Guía Roche"},{"id":"base-alcaucil","n":"Alcaucil","t":"g","b":300,"c":10,"g":"Verduras","f":"Guía Roche"},{"id":"base-ensalada-mixta","n":"Ensalada mixta (lechuga, tomate, cebolla)","t":"g","b":150,"c":10,"g":"Verduras","f":"Guía Roche"},{"id":"base-verduras-libres","n":"Lechuga, rúcula, repollo, morrón (consumo libre)","t":"g","b":100,"c":0,"g":"Verduras","f":"Nutricionista (plan de Juan) (consumo libre)"},{"id":"base-manzana","n":"Manzana","t":"g","b":150,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-naranja","n":"Naranja (1 unidad)","t":"u","b":1,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-durazno","n":"Durazno (1 unidad)","t":"u","b":1,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-pomelo","n":"Pomelo","t":"g","b":150,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-melon","n":"Melón (1 taza cortado)","t":"u","b":1,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-ciruelas","n":"Ciruelas medianas","t":"u","b":2,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-kiwi","n":"Kiwi (1 mediano)","t":"u","b":1,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-pera","n":"Pera (1 unidad)","t":"u","b":1,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-mandarina","n":"Mandarina (1 mediana)","t":"u","b":1,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-ensalada-frutas","n":"Ensalada de frutas","t":"g","b":120,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan) (¾ taza ≈ 120 g)"},{"id":"base-banana","n":"Banana chica (½ = 15 g)","t":"u","b":0.5,"c":15,"g":"Frutas","f":"Nutricionista (plan de Juan)"},{"id":"base-banana-g","n":"Banana pelada (por gramos)","t":"g","b":50,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-naranja-g","n":"Naranja pelada (por gramos)","t":"g","b":100,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-mandarina-g","n":"Mandarina pelada (por gramos)","t":"g","b":100,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-pera-g","n":"Pera pelada (por gramos)","t":"g","b":100,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-kiwi-g","n":"Kiwi pelado (por gramos)","t":"g","b":100,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-durazno-g","n":"Durazno pelado (por gramos)","t":"g","b":130,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-melon-g","n":"Melón sin cáscara (por gramos)","t":"g","b":200,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-frutillas","n":"Frutillas","t":"g","b":150,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-higos","n":"Higos pelados","t":"g","b":80,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-anana","n":"Ananá pelado","t":"g","b":100,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-sandia","n":"Sandía sin cáscara","t":"g","b":150,"c":10,"g":"Frutas","f":"Guía Roche"},{"id":"base-uvas","n":"Uvas","t":"g","b":100,"c":20,"g":"Frutas","f":"Guía Roche"},{"id":"base-empanada","n":"Empanada (1 unidad, se cuenta la masa)","t":"u","b":1,"c":15,"g":"Platos y comidas","f":"Nutricionista (plan de Juan)"},{"id":"base-pizza-congelada","n":"Pizza congelada de 30 cm (¼)","t":"u","b":1,"c":15,"g":"Platos y comidas","f":"Nutricionista (plan de Juan)"},{"id":"base-pizza-g","n":"Pizza (por gramos)","t":"g","b":100,"c":25,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-pizza-porcion","n":"Pizza de pizzería (porción 1/8, se cuenta la masa)","t":"u","b":1,"c":30,"g":"Platos y comidas","f":"Adaptado de intercambios argentinos (1/16 = 15 g) · revisar con la nutricionista"},{"id":"base-faina","n":"Fainá (porción ≈ 120 g)","t":"g","b":120,"c":32.7,"g":"Platos y comidas","f":"FatSecret (genérico) · revisar con la nutricionista"},{"id":"base-tarta","n":"Tarta de una tapa (porción 1/8)","t":"u","b":1,"c":15,"g":"Platos y comidas","f":"Intercambios argentinos (tarta con la base sola) · revisar con la nutricionista"},{"id":"base-pascualina","n":"Pascualina o tarta de dos tapas (porción 1/8)","t":"u","b":1,"c":30,"g":"Platos y comidas","f":"Adaptado: dos tapas de tarta · revisar con la nutricionista"},{"id":"base-tortilla","n":"Tortilla de papas","t":"g","b":100,"c":10,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-croquetas","n":"Croquetas","t":"g","b":90,"c":19,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-paella","n":"Paella o arroz con mariscos","t":"g","b":250,"c":40,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-sopa-fideos","n":"Sopa con fideos chiquitos (taza de 150 ml)","t":"u","b":1,"c":20,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-crema-zapallo","n":"Crema o sopa de zapallo","t":"g","b":301,"c":15,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-crema-zapallitos","n":"Crema de zapallitos","t":"g","b":420,"c":7.7,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-milanesa","n":"Milanesa al horno de pollo o carne","t":"g","b":100,"c":6,"g":"Platos y comidas","f":"Adaptado de Roche (pollo empanado) · revisar con la nutricionista"},{"id":"base-merluza-rebozada","n":"Filet de merluza rebozado (≈ 120 g)","t":"u","b":1,"c":7,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-bastoncitos-pescado","n":"Bastoncitos de pescado","t":"g","b":100,"c":22,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-rabas","n":"Rabas","t":"g","b":120,"c":10,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-hamburguesa-cadena","n":"Hamburguesa de cadena completa (≈ 250 g)","t":"u","b":1,"c":45.4,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-hamburguesa-vegetal","n":"Hamburguesa vegetal","t":"g","b":75,"c":11.6,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-panqueque-jyq","n":"Panqueque de jamón y queso","t":"g","b":155,"c":26,"g":"Platos y comidas","f":"Guía Roche"},{"id":"base-dulce-leche","n":"Dulce de leche (1 cucharada ≈ 20 g)","t":"g","b":100,"c":61.9,"g":"Dulces y postres","f":"Tabla UNICEN · revisar con la nutricionista"},{"id":"base-membrillo","n":"Dulce de membrillo","t":"g","b":100,"c":77.9,"g":"Dulces y postres","f":"Tabla UNICEN · revisar con la nutricionista"},{"id":"base-mermelada","n":"Mermelada común","t":"g","b":15,"c":10.2,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-mermelada-light","n":"Mermelada light (con edulcorante)","t":"g","b":15,"c":0.9,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-miel","n":"Miel","t":"g","b":100,"c":78.5,"g":"Dulces y postres","f":"Tabla UNICEN · revisar con la nutricionista"},{"id":"base-azucar","n":"Azúcar (1 cucharadita ≈ 4 g)","t":"g","b":100,"c":99.5,"g":"Dulces y postres","f":"Tabla UNICEN · revisar con la nutricionista"},{"id":"base-chocolate","n":"Chocolate con leche","t":"g","b":20,"c":10,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-alfajor","n":"Alfajor de maicena (≈ 40 g)","t":"u","b":1,"c":25.4,"g":"Dulces y postres","f":"FatSecret (genérico) · revisar con la nutricionista"},{"id":"base-torta-chocolate","n":"Torta de chocolate","t":"g","b":105,"c":45,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-tarta-manzana","n":"Tarta de manzana","t":"g","b":107,"c":40,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-magdalena","n":"Magdalena o muffin","t":"g","b":50,"c":20,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-dona","n":"Dona","t":"g","b":58,"c":25,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-gelatina","n":"Gelatina común","t":"g","b":90,"c":13.7,"g":"Dulces y postres","f":"Guía Roche"},{"id":"base-pororo","n":"Pororó","t":"g","b":30,"c":20,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-papas-chips","n":"Papas chips (bolsa chica)","t":"g","b":30,"c":15,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-almendras","n":"Almendras","t":"g","b":75,"c":5,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-avellanas","n":"Avellanas","t":"g","b":70,"c":5,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-nueces","n":"Nueces","t":"g","b":150,"c":5,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-aceitunas","n":"Aceitunas","t":"g","b":50,"c":0,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-ketchup","n":"Ketchup (sobre)","t":"g","b":9,"c":2,"g":"Snacks y otros","f":"Guía Roche"},{"id":"base-mayonesa","n":"Mayonesa","t":"g","b":30,"c":0,"g":"Snacks y otros","f":"Tabla UNICEN · revisar con la nutricionista"},{"id":"base-refresco","n":"Refresco común con azúcar (1 ml ≈ 1 g)","t":"g","b":100,"c":10,"g":"Snacks y otros","f":"Tabla UNICEN · revisar con la nutricionista"}];
+  function aplicarSemilla(){
+    if(sync.rol === 'familia' || alim.seed === SEMILLA_V) return;
+    var ya = {};
+    alim.items.forEach(function(it){ ya[it.id] = true; ya['n:' + it.t + ':' + norm(it.n)] = true; });
+    var nuevos = SEMILLA.filter(function(it){ return !ya[it.id] && !ya['n:' + it.t + ':' + norm(it.n)]; }).map(cleanItem);
+    alim.seed = SEMILLA_V;
+    if(nuevos.length){
+      alim.items = alim.items.concat(nuevos);
+      if(alim.srv) alim.pend = alim.pend.concat(nuevos.map(function(it){ return {op:'set', item:cleanItem(it), por:'MIDOSIS'}; }));
+      var nN = nuevos.filter(function(it){ return /^Nutricionista/.test(it.f); }).length;
+      var nR = nuevos.filter(function(it){ return it.f === 'Guía Roche'; }).length;
+      var nV = nuevos.filter(esRevisar).length;
+      newRec({tipo:'ajuste', momento:'Carga inicial de comidas', glicemia:null, usuario:'MIDOSIS',
+        detalle:('Se cargaron ' + nuevos.length + ' alimentos en la tabla COMIDAS · ' + nN + ' del plan de la nutricionista · ' + nR + ' de la guía Roche · ' + nV + ' de tablas rioplatenses para revisar con la nutricionista').slice(0, 600)});
+    }
+    saveAlim();
+    if(!unlockedBy) resetAlimDraft();
+  }
   function viewAlim(){ return (sync.rol === 'familia') ? ((remote && remote.alimentos) || []) : alim.items; }
 
   // Diferencias entre dos listas: operaciones para la planilla + texto para el registro
@@ -2690,9 +2760,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     sortAlim(nueva).forEach(function(it){
       var o = bm[it.id];
       if(!o){ ops.push({op:'set', item:cleanItem(it)}); txt.push('+ ' + it.n + ': ' + refTxt(it)); }
-      else if(o.n !== it.n || o.t !== it.t || o.b !== it.b || o.c !== it.c){
+      else if(o.n !== it.n || o.t !== it.t || o.b !== it.b || o.c !== it.c || (o.g || '') !== (it.g || '') || (o.f || '') !== (it.f || '')){
         ops.push({op:'set', item:cleanItem(it)});
-        txt.push('✎ ' + (o.n === it.n ? it.n : o.n + ' → ' + it.n) + ': ' + (refTxt(o) === refTxt(it) ? refTxt(it) : refTxt(o) + ' → ' + refTxt(it)));
+        var cambioRef = refTxt(o) !== refTxt(it);
+        txt.push('✎ ' + (o.n === it.n ? it.n : o.n + ' → ' + it.n) + ': ' + (cambioRef ? refTxt(o) + ' → ' + refTxt(it) : refTxt(it) + ((o.g || '') !== (it.g || '') || (o.f || '') !== (it.f || '') ? ' (grupo o fuente)' : '')));
       }
     });
     sortAlim(base).forEach(function(o){ if(!nm[o.id]){ ops.push({op:'del', id:o.id}); txt.push('− ' + o.n + ' (' + refTxt(o) + ')'); } });
@@ -2713,7 +2784,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var out = [], largo = 0;
     for(var i = 0; i < lista.length; i++){
       var resto = lista.length - i;
-      var extra = ' · y ' + resto + ' cambio' + (resto === 1 ? '' : 's') + ' más (ver hoja Alimentos)';
+      var extra = ' · y ' + resto + ' cambio' + (resto === 1 ? '' : 's') + ' más (ver hoja COMIDAS)';
       if(largo + lista[i].length + 3 + (i < lista.length - 1 ? extra.length : 0) > 600){ return (out.join(' · ') + extra).slice(0, 600); }
       out.push(lista[i]); largo += lista[i].length + 3;
     }
@@ -2731,28 +2802,57 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   }
   function alimDiff(){ return (alimBase && alimDraft) ? diffAlim(alimBase, alimDraft) : {ops:[], txt:[]}; }
 
+  var alimGrupo = '';
+  function grupoDe(it){ return GRUPOS.indexOf(it.g) >= 0 ? it.g : 'Otros'; }
+  function renderGrupos(lista){
+    var box = $('alim-grupos'), hay = {};
+    lista.forEach(function(it){ hay[grupoDe(it)] = (hay[grupoDe(it)] || 0) + 1; });
+    var gs = GRUPOS.concat(['Otros']).filter(function(g){ return hay[g]; });
+    if(alimGrupo && !hay[alimGrupo]) alimGrupo = '';
+    box.innerHTML = '';
+    box.hidden = gs.length < 2;
+    [''].concat(gs).forEach(function(g){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip fx';
+      b.textContent = g ? g + ' · ' + hay[g] : 'Todos · ' + lista.length;
+      b.setAttribute('aria-pressed', alimGrupo === g ? 'true' : 'false');
+      b.addEventListener('click', function(){ alimGrupo = g; renderAlim(); });
+      box.appendChild(b);
+    });
+  }
   function renderAlim(){
     var fam = sync.rol === 'familia';
     var ed = alimEditing();
     var lista = sortAlim(ed ? alimDraft : viewAlim());
     var q = norm($('alim-q').value);
-    $('alim-q').hidden = lista.length < 8;
+    renderGrupos(lista);
     var box = $('alim-rows');
     box.innerHTML = '';
     var bm = {};
     if(ed) alimBase.forEach(function(it){ bm[it.id] = it; });
     if(!lista.length){
       var p = document.createElement('p'); p.className = 'hint';
-      p.textContent = fam ? 'Todavía no hay alimentos cargados en la planilla.' : (ed ? 'Todavía no hay alimentos. Tocá "Agregar alimento".' : 'Todavía no hay alimentos. Desbloqueá para agregarlos, o cargalos en la hoja Alimentos de la planilla.');
+      p.textContent = fam ? 'Todavía no hay alimentos cargados en la planilla.' : (ed ? 'Todavía no hay alimentos. Tocá "Agregar alimento".' : 'Todavía no hay alimentos. Desbloqueá para agregarlos, o cargalos en la hoja COMIDAS de la planilla.');
       box.appendChild(p);
     }
-    lista.filter(function(it){ return !q || norm(it.n).indexOf(q) >= 0; }).forEach(function(it){
+    var visibles = lista.filter(function(it){ return (!q || norm(it.n).indexOf(q) >= 0) && (!alimGrupo || grupoDe(it) === alimGrupo); });
+    if(lista.length && !visibles.length){
+      var p0 = document.createElement('p'); p0.className = 'hint';
+      p0.textContent = 'No hay "' + $('alim-q').value.trim() + '" en ' + (alimGrupo ? alimGrupo : 'la tabla') + '.';
+      box.appendChild(p0);
+    }
+    var ultimoG = null;
+    GRUPOS.concat(['Otros']).forEach(function(g){
+      visibles.filter(function(it){ return grupoDe(it) === g; }).forEach(function(it){
+      if(!alimGrupo && ultimoG !== g){
+        var gh = document.createElement('div'); gh.className = 'alim-gh'; gh.textContent = g; box.appendChild(gh);
+        ultimoG = g;
+      }
       var row = document.createElement('div');
       row.className = 'alim-row';
       if(ed){
         var o = bm[it.id];
         if(!o) row.classList.add('nuevo');
-        else if(o.n !== it.n || o.t !== it.t || o.b !== it.b || o.c !== it.c) row.classList.add('cambiado');
+        else if(o.n !== it.n || o.t !== it.t || o.b !== it.b || o.c !== it.c || (o.g || '') !== (it.g || '') || (o.f || '') !== (it.f || '')) row.classList.add('cambiado');
       }
       row.dataset.id = it.id;
       var b = document.createElement('b'); b.textContent = it.n; row.appendChild(b);
@@ -2771,7 +2871,9 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         row.appendChild(d);
       }
       var r = document.createElement('span'); r.className = 'ar'; r.textContent = refTxt(it); row.appendChild(r);
+      if(it.f){ var fu = document.createElement('span'); fu.className = 'af' + (esRevisar(it) ? ' rev' : ''); fu.textContent = it.f; row.appendChild(fu); }
       box.appendChild(row);
+      });
     });
     $('alim-lockchips').hidden = fam || !!unlockedBy;
     $('alim-actions').hidden = !ed;
@@ -2780,9 +2882,9 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     if(fam) st = lista.length + (lista.length === 1 ? ' alimento' : ' alimentos') + ' · los carga el usuario principal o la planilla.';
     else if(sync.rol === 'principal' && syncReady()){
       if(alim.pend.length) st = 'Hay cambios sin enviar a la planilla: se envían solos cuando haya internet.';
-      else if(alim.err === 'clave') st = 'No se pudo leer la hoja Alimentos: la clave no es correcta.';
-      else if(alim.err === 'registro') st = 'La planilla tiene el script de antes: actualizalo a la versión 12 (INSTRUCCIONES) para usar la hoja Alimentos y las fotos.';
-      else if(alim.srv) st = 'Igual que la hoja Alimentos de la planilla ✓' + (alim.at ? ' (revisada a las ' + alim.at + ')' : '');
+      else if(alim.err === 'clave') st = 'No se pudo leer la hoja COMIDAS: la clave no es correcta.';
+      else if(alim.err === 'registro') st = 'La planilla tiene el script de antes: actualizalo a la versión 13 (INSTRUCCIONES) para usar la hoja COMIDAS y las fotos.';
+      else if(alim.srv) st = 'Igual que la hoja COMIDAS de la planilla ✓' + (alim.at ? ' (revisada a las ' + alim.at + ')' : '');
       else st = 'Todavía no se comparó con la planilla.';
     } else st = 'Guardada solo en este celular.';
     if(inval.length) st += ' Ojo: ' + (inval.length === 1 ? '1 fila de la hoja Alimentos no se usa porque tiene' : inval.length + ' filas de la hoja Alimentos no se usan porque tienen') + ' datos incompletos o raros (' +
@@ -2791,6 +2893,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('alim-st').className = 'hint' + (inval.length || alim.err === 'clave' || alim.err === 'registro' ? ' bad' : '');
   }
   $('alim-q').addEventListener('input', renderAlim);
+  $('go-comidas').addEventListener('click', function(){
+    if(!$('panel').hidden) $('btn-settings').click();
+    swapView('view-comidas');
+  });
   $('alim-unlock').addEventListener('click', function(){ if(!unlockedBy) $('btn-lock').click(); });
 
   function paintAf(){
@@ -2806,6 +2912,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('af-n').value = it ? it.n : '';
     $('af-b').value = it ? fmtDec(d10(it.b)) : '100';
     $('af-c').value = it ? fmtDec(d10(it.c)) : '';
+    var sel = $('af-g'); sel.innerHTML = '';
+    GRUPOS.concat(['Otros']).forEach(function(g){ var o = document.createElement('option'); o.value = g === 'Otros' ? '' : g; o.textContent = g; sel.appendChild(o); });
+    sel.value = it ? (GRUPOS.indexOf(it.g) >= 0 ? it.g : '') : (alimGrupo && alimGrupo !== 'Otros' ? alimGrupo : '');
+    $('af-f').value = it ? (it.f || '') : '';
     $('af-msg').textContent = '';
     $('af-ok').textContent = it ? 'Guardar en la lista' : 'Agregar a la lista';
     paintAf();
@@ -2828,7 +2938,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var m = alimMotivo(n, afT, b10, c10);
     if(!m && alimDraft.some(function(x){ return x.id !== afEdit && x.t === afT && norm(x.n) === norm(n); })) m = 'Ya hay un "' + n + '" ' + (afT === 'g' ? 'por gramos' : 'por unidad') + ' en la tabla.';
     if(m){ $('af-msg').textContent = m; return; }
-    var it = {id:afEdit || newAlimId(), n:n, t:afT, b:b10 / 10, c:c10 / 10};
+    var fuente = txtCorto($('af-f').value, 120) || ('Cargado por ' + unlockedBy);
+    var it = {id:afEdit || newAlimId(), n:n, t:afT, b:b10 / 10, c:c10 / 10, g:$('af-g').value, f:fuente};
     if(afEdit) alimDraft = alimDraft.map(function(x){ return x.id === afEdit ? it : x; }); else alimDraft.push(it);
     $('alim-form').hidden = true;
     $('alim-msg').className = 'hint';
@@ -2878,7 +2989,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       saveAlim();
     }
     var enviados = alim.pend.slice();
-    var pr = enviados.length ? apiPost({clave:sync.clave, accion:'alimentos', ops:enviados}, 30000) : apiGet({clave:sync.clave, accion:'alimentos'});
+    var pr = enviados.length ? apiPost({clave:sync.clave, accion:'alimentos', ops:enviados}, 90000) : apiGet({clave:sync.clave, accion:'alimentos'});
     alimBusy = pr.then(function(res){
       if(res && res.ok && !Array.isArray(res.alimentos)){ alim.err = 'registro'; return; } // planilla con el script anterior a la versión 12
       if(!res || !res.ok || !Array.isArray(res.alimentos)){ alim.err = (res && res.error) || 'error'; return; }
@@ -3029,13 +3140,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       b.dataset.id = it.id;
       b.appendChild(document.createTextNode(it.n));
       var s2 = document.createElement('span'); s2.textContent = refTxt(it); b.appendChild(s2);
+      if(it.f){ var s3 = document.createElement('span'); s3.className = 'alf' + (esRevisar(it) ? ' rev' : ''); s3.textContent = esRevisar(it) ? 'Revisar con la nutricionista' : it.f; b.appendChild(s3); }
       b.addEventListener('click', function(){
         var t = pickTarget; hideOv($('ov-alim'));
         if(t) t.add(it);
       });
       box.appendChild(b);
     });
-    $('al-empty').textContent = !lista.length ? 'La tabla está vacía. Cargá alimentos en Personalizar → Tabla de alimentos o en la hoja Alimentos de la planilla.' :
+    $('al-empty').textContent = !lista.length ? 'La tabla está vacía. Cargá alimentos en la pestaña COMIDAS o en la hoja COMIDAS de la planilla.' :
       (!vis.length ? 'No hay "' + $('al-q').value.trim() + '" en la tabla. Podés agregarlo abajo como otro alimento.' : '');
   }
   function openPicker(plate){
@@ -3473,7 +3585,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('push-box').hidden = !fam;
     renderAv();
     if(fam){ $('timer-pill').hidden = true; $('hipo-pill').hidden = true; } else updHipo();
-    renderDoseTable(); renderCorrTable(); resetAlimDraft(); renderAlim();
+    renderDoseTable(); renderCorrTable(); aplicarSemilla(); resetAlimDraft(); renderAlim();
     renderSyncChip(); renderHist();
   }
 

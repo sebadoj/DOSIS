@@ -1,8 +1,8 @@
 /**
- * MIDOSIS · Registro familiar (versión 12)
+ * MIDOSIS · Registro familiar (versión 13)
  * Script para una Planilla de Google: guarda cada dosis (con carbohidratos), hipoglicemia, colación y
  * cambio de dosis; avisa por mail y con notificaciones al celular (Firebase) a la familia.
- * Desde la versión 12: tabla de alimentos (hoja "Alimentos"), qué comió y foto del plato (en la carpeta
+ * Desde la versión 12: tabla de alimentos (hoja "COMIDAS" desde la v13), qué comió y foto del plato (en la carpeta
  * compartida de Drive que pegues en CARPETA_FOTOS_LINK, o en "MIDOSIS fotos" al lado de la planilla).
  * Las hipoglicemias quedan en rojo, el mail dice HIPO bien grande y a los 15 minutos de cada ingesta
  * llega otro aviso para volver a medir.
@@ -37,9 +37,10 @@ var CARPETA_FOTOS_LINK = '';
 var HOJA_REGISTRO = 'Registro';
 var HOJA_FAMILIA = 'Familia';
 var HOJA_AVISOS = 'Avisos';
-var HOJA_ALIMENTOS = 'Alimentos';
+var HOJA_ALIMENTOS = 'COMIDAS';
+var HOJA_ALIMENTOS_VIEJA = 'Alimentos'; // nombre de la versión 12: se renombra sola
 var CARPETA_FOTOS = 'MIDOSIS fotos';
-var COL_ALIM = ['ID (no tocar)', 'Alimento', 'Medida (g o unidad)', 'Cantidad de referencia', 'Carbohidratos (g)', 'Modificado', 'Por'];
+var COL_ALIM = ['ID (no tocar)', 'Alimento', 'Medida (g o unidad)', 'Cantidad de referencia', 'Carbohidratos (g)', 'Grupo', 'Fuente', 'Modificado', 'Por'];
 var HIPO_MS = 15 * 60 * 1000;
 // Columnas nuevas siempre al final, para no mover las filas viejas (12–15: versión 9; 16: versión 10; 17–18: versión 12)
 // Desde la versión 10, "RAPI bolo" es la RAPI por carbohidratos.
@@ -575,14 +576,26 @@ function aviso15_(p) {
 }
 
 
-// ===================== Tabla de alimentos (hoja "Alimentos") =====================
+// ===================== Tabla de alimentos (hoja "COMIDAS") =====================
 // La carga el usuario principal desde MIDOSIS o cualquiera a mano en la hoja. Una fila por alimento:
-//   Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g)
+//   Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g) | Grupo | Fuente
 //   ej: Arroz blanco cocido | g | 100 | 28      ·      Pan francés | unidad | 1 | 30
 // La columna ID la completa el script (no tocarla). Las filas incompletas no se usan y MIDOSIS avisa cuáles son.
 function hojaAlimentos_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var h = ss.getSheetByName(HOJA_ALIMENTOS) || ss.insertSheet(HOJA_ALIMENTOS);
+  var h = ss.getSheetByName(HOJA_ALIMENTOS);
+  if (!h) {
+    var vieja = ss.getSheetByName(HOJA_ALIMENTOS_VIEJA);
+    if (vieja) { vieja.setName(HOJA_ALIMENTOS); h = vieja; } else h = ss.insertSheet(HOJA_ALIMENTOS);
+  }
+  if (h.getLastRow() > 0) {
+    // Hoja de la versión 12 (sin Grupo ni Fuente): se suman las dos columnas antes de "Modificado"
+    var hdr = h.getRange(1, 1, 1, 9).getValues()[0];
+    if (String(hdr[5]) === 'Modificado') {
+      h.insertColumnsAfter(5, 2);
+      h.getRange(1, 6, 1, 2).setValues([['Grupo', 'Fuente']]).setFontWeight('bold');
+    }
+  }
   if (h.getLastRow() === 0) {
     h.getRange(1, 1, 1, COL_ALIM.length).setValues([COL_ALIM]).setFontWeight('bold');
     h.setFrozenRows(1);
@@ -590,6 +603,8 @@ function hojaAlimentos_() {
     h.getRange(1, 3).setNote('Escribí g (por gramos) o unidad (por unidad: un pan, una banana, una galletita).');
     h.getRange(1, 4).setNote('Gramos o unidades de la referencia. Ej: 100 (g) o 1 (unidad). Una decimal como máximo.');
     h.getRange(1, 5).setNote('Gramos de carbohidratos que tiene esa cantidad de referencia. Una decimal como máximo.');
+    h.getRange(1, 6).setNote('Opcional. Ej: Frutas, Verduras, Panes y galletitas.');
+    h.getRange(1, 7).setNote('Opcional. De dónde sale el valor: nutricionista, guía Roche, etiqueta del paquete…');
   }
   return h;
 }
@@ -622,13 +637,14 @@ function motivoAlim_(n, t, b, c) {
   if (t === 'g' && c10 > b10) return 'tiene más carbohidratos que su peso';
   return '';
 }
+function txtAlim_(v, max) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').replace(/[<>]/g, '').trim().slice(0, max); }
 function idAlimValido_(id) { return /^[A-Za-z0-9_-]{4,40}$/.test(String(id || '')); }
 
 function leerAlimentos_() {
   var h = hojaAlimentos_();
   var n = h.getLastRow();
   if (n < 2) return { alimentos: [], invalidas: [] };
-  var filas = h.getRange(2, 1, n - 1, 5).getValues();
+  var filas = h.getRange(2, 1, n - 1, 7).getValues();
   var out = [], inval = [], faltaId = [], vistos = {};
   for (var i = 0; i < filas.length; i++) {
     var f = filas[i];
@@ -640,7 +656,8 @@ function leerAlimentos_() {
     var id = String(f[0] || '').trim();
     if (!idAlimValido_(id) || vistos[id]) { id = 'al-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12); faltaId.push([i + 2, id]); }
     vistos[id] = true;
-    out.push({ id: id, n: nombre, t: t, b: Math.round(b * 10) / 10, c: Math.round(c * 10) / 10 });
+    out.push({ id: id, n: nombre, t: t, b: Math.round(b * 10) / 10, c: Math.round(c * 10) / 10,
+               g: txtAlim_(f[5], 40), f: txtAlim_(f[6], 120) });
   }
   if (faltaId.length) {
     var lock = LockService.getScriptLock();
@@ -665,21 +682,24 @@ function aplicarAlimentos_(ops) {
     }
   }
   var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(30000);
   try {
     var h = hojaAlimentos_();
+    var n = h.getLastRow();
+    var ncol = COL_ALIM.length;
+    var filas = n >= 2 ? h.getRange(2, 1, n - 1, ncol).getValues() : [];
     ops.forEach(function (op) {
-      var n = h.getLastRow();
-      var ids = n >= 2 ? h.getRange(2, 1, n - 1, 1).getValues().map(function (x) { return String(x[0]); }) : [];
       var id = op.op === 'del' ? String(op.id) : String(op.item.id);
-      var fila = ids.indexOf(id) >= 0 ? ids.indexOf(id) + 2 : 0;
-      if (op.op === 'del') { if (fila) h.deleteRow(fila); return; }
+      var k = -1;
+      for (var i = 0; i < filas.length; i++) { if (String(filas[i][0]) === id) { k = i; break; } }
+      if (op.op === 'del') { if (k >= 0) filas.splice(k, 1); return; }
       var it = op.item;
-      var por = String(op.por || '').replace(/[<>]/g, '').slice(0, 30);
-      var valores = [[id, String(it.n).replace(/\s+/g, ' ').trim(), it.t === 'g' ? 'g' : 'unidad', Math.round(it.b * 10) / 10, Math.round(it.c * 10) / 10, new Date(), por]];
-      if (!fila) { h.appendRow(valores[0]); fila = h.getLastRow(); }
-      else h.getRange(fila, 1, 1, COL_ALIM.length).setValues(valores);
+      var fila = [id, String(it.n).replace(/\s+/g, ' ').trim(), it.t === 'g' ? 'g' : 'unidad', Math.round(it.b * 10) / 10, Math.round(it.c * 10) / 10,
+                  txtAlim_(it.g, 40), txtAlim_(it.f, 120), new Date(), txtAlim_(op.por, 30)];
+      if (k >= 0) filas[k] = fila; else filas.push(fila);
     });
+    if (n >= 2) h.getRange(2, 1, n - 1, ncol).clearContent();
+    if (filas.length) h.getRange(2, 1, filas.length, ncol).setValues(filas);
   } finally {
     lock.releaseLock();
   }
