@@ -91,6 +91,37 @@ Los avisos los manda **Firebase** (de Google, gratis). Se configura una sola vez
 
 **Cómo funciona el aviso de los 15 minutos de HIPO:** lo manda el celular de Juane cuando termina su cuenta. Si ese celular no lo pudo mandar (por ejemplo, MIDOSIS quedó en segundo plano), lo manda la planilla con un temporizador de Google, que puede demorarse unos minutos. Con MIDOSIS abierta en el celular de la familia, la cuenta y la alarma son exactas. Con MIDOSIS cerrada, lo que suena es la notificación del celular: con el sonido de notificación, no con la alarma larga.
 
+## 8. Tabla de alimentos y foto del plato (versión 12)
+**Hoja Alimentos.** MIDOSIS arma la comida con una tabla propia: cuántos gramos de carbohidratos tiene cada alimento. Se carga de dos maneras, y las dos quedan iguales:
+- En el celular de Juane: Personalizar → **Tabla de alimentos** → Desbloquear (contraseña de Juane o MamaPapa) → **Agregar alimento** → **Guardar alimentos**.
+- En la compu: hoja **Alimentos** de la planilla, una fila por alimento:
+
+| ID (no tocar) | Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g) |
+|---|---|---|---|---|
+| *(lo completa el script)* | Arroz blanco cocido | g | 100 | *(el valor de ustedes)* |
+| | Pan | unidad | 1 | *(el valor de ustedes)* |
+
+- **Medida:** `g` (se pesa) o `unidad` (un pan, una banana, una galletita). Para "4 galletitas = X g", poné unidad · 4 · X.
+- Números con **una decimal como máximo** (coma o punto). Un alimento por gramos no puede tener más carbohidratos que su peso: MIDOSIS no usa esa fila y avisa.
+- La columna **ID** la llena el script. No la cambies. Para borrar un alimento, borrá la fila entera (clic derecho → Eliminar fila).
+- Los cambios hechos a mano en la hoja le llegan al celular de Juane cuando abre MIDOSIS, y quedan anotados en el registro como **Cambio de alimentos · por Planilla** (con mail y aviso a la familia). Los cambios desde MIDOSIS quedan como **Cambio de alimentos · por Juane** (o Mamá/Papá).
+- Si una fila tiene datos incompletos o raros, MIDOSIS avisa en Personalizar → Tabla de alimentos qué fila es y por qué. Esa fila no se usa.
+
+**Armar la comida.** En Desayuno, Almuerzo, Merienda, Cena y Colación: **+ Agregar alimento** → elegir de la tabla → escribir los gramos o unidades. MIDOSIS suma los carbohidratos (redondeado para abajo) y llena **Carbohidratos de la comida**; ese número se puede cambiar a mano antes de OK. Lo que comió queda en la columna **Comida** del registro, en el mail y en el aviso.
+
+**Foto del plato.** **Sacar foto** o **Foto de la galería** en la misma pantalla. La foto se achica en el celular y se guarda en Drive: en la carpeta compartida cuyo link pegues en `CARPETA_FOTOS_LINK` (arriba de todo en el script), o, si lo dejás vacío, en la carpeta **MIDOSIS fotos** que el script crea al lado de la planilla. La dirección queda en la columna **Foto**, el mail la muestra y la familia la abre con **Ver foto del plato** (con una cuenta de Google que tenga acceso a la carpeta compartida). Sin internet, la foto queda en el celular y sube sola después; el registro de la dosis no espera a la foto.
+
+## Actualizar a la versión 12 (si ya tenías el script instalado)
+1. Abrí la planilla → **Extensiones → Apps Script**.
+2. Copiá a un costado **tus dos claves** y **los tres datos de Firebase** (`FIREBASE_WEB`, `FIREBASE_VAPID` entre comillas simples, `FIREBASE_CUENTA`).
+3. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a poner las claves y los datos de Firebase.
+   - **Carpeta de las fotos:** en Drive, clic derecho en la carpeta compartida de la familia → **Compartir → Copiar vínculo**, y pegalo entre las comillas de `var CARPETA_FOTOS_LINK = '';`. Si preferís que no se mezclen con el resto, creá adentro una subcarpeta (ej: *Fotos MIDOSIS*) y pegá el link de esa: hereda el mismo acceso.
+4. Guardá → elegí la función **configurar** → **Ejecutar**. Google pide un permiso nuevo: **ver y administrar archivos de Drive** (para guardar las fotos). Configuración avanzada → Ir a MIDOSIS → **Permitir**. Se crea la hoja **Alimentos** (y la carpeta **MIDOSIS fotos** solo si dejaste el link vacío). Si el link está mal, **configurar** lo avisa con un error que dice qué hacer.
+5. **Implementar → Administrar implementaciones** → lápiz → Versión: **Nueva versión** → Implementar. La dirección no cambia.
+6. La hoja Registro suma sola las columnas **Comida** y **Foto** con el primer registro nuevo.
+
+Si no hacés el paso 4, las fotos no se pueden guardar: MIDOSIS las deja en el celular y lo avisa en el registro.
+
 ## Actualizar a la versión 10 (si ya tenías el script instalado)
 Igual que para la versión 9 (abajo): pegá el `Codigo.gs` nuevo, volvé a poner **tus dos claves**, completá los datos de Firebase (paso 7), ejecutá **configurar** y publicá **Nueva versión**. La hoja Registro suma sola la columna **Carbohidratos (g)**.
 
@@ -106,8 +137,8 @@ Igual que para la versión 9 (abajo): pegá el `Codigo.gs` nuevo, volvé a poner
 - **Qué se guarda:** fecha, hora, momento, glicemia, tendencia (↑ ↗ → ↘ ↓), carbohidratos (g), NPH, RAPI (por carbohidratos —columna "RAPI bolo"—, corrección y total), si fue fuera de horario, y el tipo de registro:
   - **Dosis** (como siempre).
   - **HIPO**: cada paso de una hipoglicemia (Primera ingesta, Segunda ingesta, Ya está bien, Control: todavía no está bien). La fila queda **en rojo**. También queda en rojo cualquier registro con glicemia menor a 70.
-  - **Colación**: qué comió (columna Detalle) y la glicemia.
-  - **Cambio de dosis**: qué se cambió y quién (Juane o Mamá/Papá).
+  - **Colación**: qué comió (columna Detalle; si se armó con la tabla, también la columna Comida) y la glicemia.
+  - **Cambio de dosis** y **Cambio de alimentos**: qué se cambió y quién (Juane, Mamá/Papá o Planilla).
 - **Mails:** uno por registro. Asunto tipo `MIDOSIS · Desayuno 08:15 · NPH 12 U · RAPI 5 U`. En las hipoglicemias (y glicemias menores a 70) el mail arranca con **HIPO** grande en rojo y el asunto dice `MIDOSIS · HIPO · …`. Si la glicemia es mayor a 400, el mail lo destaca. Google permite unos 100 mails por día en una cuenta común.
 - **CSV:** en la planilla, Archivo → Descargar → Valores separados por comas (.csv).
 - **Lo que no se envía:** Fuera de hora con 0 U (glicemia menor a 180) no se registra. Una comida con 0 U sí se registra, para que quede qué comió.

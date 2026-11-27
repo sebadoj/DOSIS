@@ -531,6 +531,44 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
 .sheet .bigsum{font-size:20px;font-weight:800;color:var(--ink);line-height:1.3}
 
 /* Registro: hipoglicemias en rojo */
+/* v12: tabla de alimentos, armado de la comida y foto del plato */
+.plate{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px}
+.plate-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pl-items{display:flex;flex-direction:column;gap:8px}
+.pl-item{display:grid;grid-template-columns:1fr auto 40px;gap:6px 8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.pl-item .pn{font-weight:800;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.pl-item .pr{grid-column:1 / 4;grid-row:2;font:500 12px var(--font-num);color:var(--muted)}
+.pl-item .pn{grid-column:1;grid-row:1}
+.pl-item .pq{display:flex;align-items:center;gap:4px;grid-row:1;grid-column:2}
+.pl-item .pq .num-in{text-align:right;padding:8px;width:72px}
+.pl-item .pq .unit{min-width:34px}
+.pl-item .pq .unit{font-size:12px}
+.pl-item .band-del{grid-row:1;grid-column:3}
+.pl-item .pc{grid-column:1 / 4;grid-row:3;font:700 13px var(--font-num);color:var(--accent)}
+.pl-item .pc.falta{color:var(--warn)}
+.pl-tot{font:700 15px var(--font-num);color:var(--ink)}
+.pl-tot.bad{color:var(--crit)}
+.pl-photo{display:flex;gap:12px;align-items:center}
+.pl-photo img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.al-list{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto}
+.al-pick{appearance:none;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:700 15px var(--font-body);display:flex;flex-direction:column;gap:2px}
+.al-pick span{font:500 12px var(--font-num);color:var(--muted)}
+.al-other{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center}
+.alim-row{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.alim-row:last-child{border-bottom:0}
+.alim-row b{font-size:15px;overflow-wrap:anywhere;grid-column:1;grid-row:1}
+.alim-row .chip{grid-column:2;grid-row:1 / 3}
+.alim-row .ar{grid-column:1;grid-row:2;font:500 12px var(--font-num);color:var(--muted)}
+.alim-row .band-del{grid-column:3;grid-row:1 / 3}
+.alim-row.nuevo b::after,.alim-row.cambiado b::after{content:" · sin guardar";font:600 11px var(--font-body);color:var(--warn)}
+.alim-form{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.alim-form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alim-form .two label{display:flex;flex-direction:column;gap:4px}
+.hist-row .dc{grid-column:2 / 4;font:500 13px var(--font-body);color:var(--muted);line-height:1.35}
+.hist-row .ft{grid-column:2 / 4;display:flex;gap:10px;align-items:center}
+.hist-row .ft img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.hist-row .ft a,.hist-row .ft button{font:700 13px var(--font-body);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.foto-big{width:100%;border-radius:16px;border:1px solid var(--line)}
 .hist-row.red{background:color-mix(in srgb,var(--crit) 10%,transparent);border-radius:16px;padding:12px 10px;border-bottom-color:transparent;margin:4px 0;box-shadow:inset 3px 0 0 var(--crit)}
 .hist-row.red .mm,.hist-row.red .hh{color:var(--crit)}
 .hist-row .tag.hipo{background:var(--crit);color:#fff;font-size:12px;letter-spacing:.06em}
@@ -571,6 +609,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M12 9v4M12 16.5v.01"/></symbol>
     <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 7c-1.5-1.3-4-1.6-5.6-.2C4.5 8.4 4.6 12 6 15c1.2 2.6 3 4.6 4.5 4.6.7 0 1-.4 1.5-.4s.8.4 1.5.4c1.5 0 3.3-2 4.5-4.6 1.4-3 1.5-6.6-.4-8.2C16 5.4 13.5 5.7 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></symbol>
 
@@ -665,7 +704,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         <span class="lk"><svg class="ico" aria-hidden="true"><use id="lock-ico" href="#i-lock"/></svg><span id="lock-txt">Bloqueado</span></span>
         <button class="chip fx" type="button" id="btn-lock">Desbloquear</button>
       </div>
-      <p class="locked-note" id="lock-note">Para cambiar las dosis fijas o la corrección hace falta la contraseña de Juane o de Mamá/Papá. Cambialas solo si tu médico te lo indicó.</p>
+      <p class="locked-note" id="lock-note">Para cambiar las dosis fijas, la corrección o la tabla de alimentos hace falta la contraseña de Juane o de Mamá/Papá. Cambialas solo si tu médico te lo indicó.</p>
       <div class="dosehead" aria-hidden="true"><span>Momento</span><span>NPH (U)</span><span></span></div>
       <div id="doses"></div>
       <div class="ratiorow">
@@ -697,6 +736,39 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         <button class="chip fx" type="button" id="dose-restore">Restaurar dosis y rangos originales</button>
       </div>
       <p class="hint" id="dose-msg" role="status"></p>
+    </div>
+
+    <div class="group" id="grp-alim">
+      <div class="label">Tabla de alimentos</div>
+      <p class="hint">Cuántos gramos de carbohidratos tiene cada alimento, para armar las comidas. También se puede cargar en la hoja <b>Alimentos</b> de la planilla. Cambiala solo con valores confiables (etiqueta del producto o tu equipo de salud).</p>
+      <p class="hint" id="alim-st" role="status"></p>
+      <input class="num-in txt-in" id="alim-q" type="search" placeholder="Buscar en la tabla" autocomplete="off" aria-label="Buscar en la tabla de alimentos" hidden>
+      <div id="alim-rows"></div>
+      <div class="chips" id="alim-lockchips"><button class="chip fx" type="button" id="alim-unlock">Desbloquear para editar</button></div>
+      <div class="alim-form" id="alim-form" hidden>
+        <label class="hint" for="af-n">Alimento</label>
+        <input class="num-in txt-in" id="af-n" type="text" maxlength="60" autocomplete="off" placeholder="Ej: Arroz blanco cocido">
+        <div class="chips" role="group" aria-label="Medida">
+          <button class="chip fx" type="button" data-af-t="g" aria-pressed="true">Por gramos</button>
+          <button class="chip fx" type="button" data-af-t="u" aria-pressed="false">Por unidad</button>
+        </div>
+        <div class="two">
+          <label class="hint"><span id="af-b-lbl">Cantidad (g)</span><input class="num-in" id="af-b" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label class="hint">Carbohidratos (g)<input class="num-in" id="af-c" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <p class="hint" id="af-ej"></p>
+        <p class="hint bad" id="af-msg" role="alert"></p>
+        <div class="chips">
+          <button class="btn primary fx" type="button" id="af-ok">Agregar a la lista</button>
+          <button class="btn fx" type="button" id="af-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div class="actions-row chips" id="alim-actions" hidden>
+        <button class="chip fx" type="button" id="alim-new">Agregar alimento</button>
+        <button class="btn primary fx" type="button" id="alim-save">Guardar alimentos</button>
+        <button class="btn fx" type="button" id="alim-discard">Descartar</button>
+      </div>
+      <p class="hint" id="alim-msg" role="status"></p>
     </div>
 
     <div class="group">
@@ -753,7 +825,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   
     <div class="appver" aria-label="Versión de la app">
       <span class="av-name">MIDOSIS</span>
-      <span class="av-num">Versión <b id="app-ver">11</b> · <span id="app-date">20261125</span></span>
+      <span class="av-num">Versión <b id="app-ver">12</b> · <span id="app-date">20261127</span></span>
     </div>
   </section>
 
@@ -839,6 +911,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         </div>
       </div>
       <div id="m-trend"></div>
+      <div id="m-plate"></div>
       <div class="gly" id="ch-box">
         <label class="label" for="ch-in">Carbohidratos de la comida</label>
         <div class="gly-row">
@@ -896,6 +969,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         </div>
       </div>
       <div id="c-trend"></div>
+      <div id="c-plate"></div>
       <div class="gly">
         <label class="label" for="c-ch">Carbohidratos (opcional)</label>
         <div class="gly-row">
@@ -1049,12 +1123,45 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   </div>
 </div>
 
+<!-- ELEGIR ALIMENTO DE LA TABLA -->
+<div class="overlay" id="ov-alim" role="dialog" aria-modal="true" aria-labelledby="al-title" hidden>
+  <div class="sheet">
+    <h3 id="al-title">Agregar alimento</h3>
+    <input class="num-in txt-in" id="al-q" type="search" placeholder="Buscar (ej: arroz)" autocomplete="off" aria-label="Buscar alimento">
+    <div class="al-list" id="al-list"></div>
+    <p class="hint" id="al-empty"></p>
+    <div class="label">Otro alimento (no está en la tabla)</div>
+    <div class="al-other">
+      <input class="num-in txt-in" id="al-on" type="text" maxlength="60" autocomplete="off" placeholder="Qué es" aria-label="Nombre del alimento">
+      <input class="num-in" id="al-oc" type="text" inputmode="decimal" autocomplete="off" placeholder="g CH" aria-label="Gramos de carbohidratos">
+    </div>
+    <p class="hint bad" id="al-omsg" role="alert"></p>
+    <div class="actions">
+      <button class="btn fx" id="al-close" type="button">Cerrar</button>
+      <button class="btn primary fx" id="al-oadd" type="button">Agregar otro</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOTO DEL PLATO -->
+<div class="overlay" id="ov-foto" role="dialog" aria-modal="true" aria-labelledby="foto-title" hidden>
+  <div class="sheet">
+    <h3 id="foto-title">Foto del plato</h3>
+    <img class="foto-big" id="foto-img" alt="Foto del plato">
+    <p id="foto-sub"></p>
+    <div class="actions">
+      <a class="btn fx" id="foto-drive" target="_blank" rel="noopener" hidden>Abrir en Drive</a>
+      <button class="btn primary fx" id="foto-close" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <!-- CONTRASEÑA PARA CAMBIAR DOSIS -->
 <div class="overlay" id="ov-pw" role="dialog" aria-modal="true" aria-labelledby="pw-title" hidden>
   <div class="sheet" id="pw-sheet">
     <div class="warn-ico"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></div>
     <h3 id="pw-title">Contraseña para cambiar dosis</h3>
-    <p>Solo Juane o Mamá/Papá pueden cambiar las dosis fijas y la corrección.</p>
+    <p>Solo Juane o Mamá/Papá pueden cambiar las dosis fijas, la corrección y la tabla de alimentos.</p>
     <input class="num-in pw-in" id="pw-in" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Contraseña">
     <p class="hint bad" id="pw-msg" role="alert"></p>
     <div class="actions">
@@ -1083,8 +1190,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '11';
-  var APP_DATE = '20261125';
+  var APP_VERSION = '12';
+  var APP_DATE = '20261127';
   var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
   var V3KEY = 'mi2sis-ajustes-v3';
   var OLDKEY = 'mi2sis-ajustes-v2';
@@ -1554,6 +1661,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('edit-actions').hidden = !open;
     renderDoseEditor();
     renderEditor();
+    renderAlim();
   }
 
   function resetDrafts(){
@@ -1561,6 +1669,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     doseDraft = cloneDoses(state.doses);
     lowDraft = state.low;
     ratioDraft = state.ratio10;
+    resetAlimDraft();
   }
   function lockEditor(){
     if(unlockTO){ clearTimeout(unlockTO); unlockTO = null; }
@@ -1594,7 +1703,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
 
   $('btn-lock').addEventListener('click', function(){
     if(unlockedBy){
-      var sucio = changeList().length > 0;
+      var sucio = changeList().length > 0 || alimDiff().txt.length > 0;
       lockEditor();
       if(sucio){ $('dose-msg').className = 'hint'; $('dose-msg').textContent = 'Bloqueado. Los cambios sin guardar se descartaron.'; }
       return;
@@ -1618,7 +1727,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     renderLock();
     if(unlockTO) clearTimeout(unlockTO);
     unlockTO = setTimeout(function(){
-      var sucio = changeList().length > 0;
+      var sucio = changeList().length > 0 || alimDiff().txt.length > 0;
       lockEditor();
       $('dose-msg').className = 'hint';
       $('dose-msg').textContent = 'Se bloqueó solo después de 10 minutos' + (sucio ? '; los cambios sin guardar se descartaron.' : '.');
@@ -1654,11 +1763,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var ul = $('chg-list'); ul.innerHTML = '';
     list.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
     $('chg-who').textContent = 'Los cambia: ' + unlockedBy + '. Queda anotado en el registro.';
+    chgMode = 'dosis';
     showOv($('ov-chg'), $('chg-cancel'));
   });
   $('chg-cancel').addEventListener('click', function(){ hideOv($('ov-chg')); });
+  var chgMode = 'dosis';
   $('chg-ok').addEventListener('click', function(){
     if(!unlockedBy){ hideOv($('ov-chg')); return; }
+    if(chgMode === 'alim'){ guardarAlimentos(); return; }
     var list = changeList();
     var who = unlockedBy;
     state.doses = cloneDoses(doseDraft);
@@ -1782,7 +1894,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     body.classList.add('modal-open');
     if(focusEl) setTimeout(function(){ focusEl.focus(); }, 40);
   }
-  var OVS = ['ov-warn','ov-result','ov-timer','ov-eat','ov-htimer','ov-halarm','ov-fine','ov-hnot','ov-colok','ov-pw','ov-chg'];
+  var OVS = ['ov-warn','ov-result','ov-timer','ov-eat','ov-htimer','ov-halarm','ov-fine','ov-hnot','ov-colok','ov-pw','ov-chg','ov-alim','ov-foto'];
   function syncModal(){
     var any = OVS.some(function(id){ var el = $(id); return el && !el.hidden; });
     body.classList.toggle('modal-open', any);
@@ -1796,7 +1908,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     if(openOv === $('ov-warn')) hideOv($('ov-warn'));
-    else if(openOv === $('ov-pw') || openOv === $('ov-chg')) hideOv(openOv);
+    else if(openOv === $('ov-pw') || openOv === $('ov-chg') || openOv === $('ov-alim') || openOv === $('ov-foto')) hideOv(openOv);
     else if(openOv === $('ov-result') && !$('btn-confirm').classList.contains('go')) hideOv($('ov-result'));
   });
 
@@ -1850,6 +1962,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('glicemia').value = '';
     $('ch-in').value = '';
     $('ch-box').hidden = !d.ch;
+    $('m-plate').hidden = !d.ch;
+    mPlate.reset();
     mTrend.set('');
     $('btn-ok').disabled = true;
     swapView('view-meal');
@@ -1912,12 +2026,13 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     var corr = d.soloBase ? 0 : (c.units || 0);
     var rapi = d.soloBase ? 0 : chU + corr;
     var tr = mTrend.get();
-    result = {meal:current, g:g, tr:tr, ch:ch, nph:d.nph, rapi:rapi, bolo:chU, corr:corr};
+    result = {meal:current, g:g, tr:tr, ch:ch, nph:d.nph, rapi:rapi, bolo:chU, corr:corr,
+              comida: d.ch ? mPlate.text() : '', foto: d.ch ? mPlate.foto() : null};
 
     $('res-meal').textContent = d.name;
     $('res-gl').innerHTML = g + ' mg/dL' + trendSvg(tr);
     $('res-ch').hidden = !d.ch;
-    $('res-ch').textContent = d.ch ? ch + ' g CH' : '';
+    $('res-ch').textContent = d.ch ? ch + ' g CH' + (mPlate.count() ? (mPlate.manual() ? ' · cambiado a mano' : ' · de la tabla') : '') + (result.foto ? ' · con foto' : '') : '';
     fillDose('nph', d.nph, d.nph ? 'Insulina de base' : 'No corresponde');
     var rdet;
     if(d.soloBase) rdet = 'No corresponde';
@@ -1982,6 +2097,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     log.items[result.meal] = {t:horaReg, nph:result.nph, rapi:result.rapi, off:offHours};
     saveLog();
     var rec = addRecord(result, horaReg);
+    if(result.foto) guardarFoto(rec, result.foto);
     syncStatus(rec, $('done-sync'), true);
     renderHist();
     var conCuenta = needsTimer(result);
@@ -2474,10 +2590,10 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   /* ---------- Colación ---------- */
   var cTrend = makeTrend('c-trend');
   var cInput = $('c-gl');
-  function colReady(){ return $('c-desc').value.trim().length > 0 && readGly(cInput) !== null; }
+  function colReady(){ return ($('c-desc').value.trim().length > 0 || (cPlate && cPlate.count() > 0)) && readGly(cInput) !== null; }
   function openCol(){
     if(sync.rol === 'familia') return;
-    $('c-desc').value = ''; cInput.value = ''; $('c-ch').value = ''; cTrend.set('');
+    $('c-desc').value = ''; cInput.value = ''; $('c-ch').value = ''; cTrend.set(''); cPlate.reset();
     $('c-ok').disabled = true;
     swapView('view-col');
     focusLater($('c-desc'));
@@ -2489,13 +2605,16 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   $('row-col').addEventListener('click', openCol);
   $('c-ok').addEventListener('click', function(){
     if(!colReady()) return;
-    var desc = $('c-desc').value.replace(/\s+/g, ' ').trim().slice(0, 200);
+    var comida = cPlate.text();
+    var desc = $('c-desc').value.replace(/\s+/g, ' ').trim().slice(0, 200) || comida.slice(0, 600);
     var g = readGly(cInput), tr = cTrend.get();
     var cch = readGly($('c-ch'));
-    var rec = newRec({tipo:'colacion', momento:'Colación', glicemia:g, tendencia:tr, detalle:desc, ch:cch});
+    var foto = cPlate.foto();
+    var rec = newRec({tipo:'colacion', momento:'Colación', glicemia:g, tendencia:tr, detalle:desc, ch:cch, comida:comida, foto:foto});
+    if(foto) guardarFoto(rec, foto);
     renderHist();
     var sum = $('colok-sum'); sum.innerHTML = '';
-    sum.appendChild(document.createTextNode(rec.hora + ' · ' + desc + (cch !== null ? ' (' + cch + ' g CH)' : '')));
+    sum.appendChild(document.createTextNode(rec.hora + ' · ' + desc + (cch !== null ? ' (' + cch + ' g CH)' : '') + (foto ? ' · con foto' : '')));
     sum.appendChild(document.createElement('br'));
     sum.appendChild(document.createTextNode('Glicemia ' + g + ' mg/dL'));
     sum.insertAdjacentHTML('beforeend', trendSvg(tr));
@@ -2503,6 +2622,580 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     syncStatus(rec, $('colok-sync'), true);
   });
   $('colok-home').addEventListener('click', function(){ hideOv($('ov-colok')); swapView('view-home'); });
+
+  /* =====================================================================================
+     v12 · TABLA DE ALIMENTOS, ARMADO DE LA COMIDA Y FOTO DEL PLATO
+     ===================================================================================== */
+  var ALIMKEY = 'midosis-alimentos-v1';
+  // Números con una decimal como máximo, en décimas (enteros) para no tener errores de coma flotante
+  function parseDec1(txt){
+    var t = String(txt === null || txt === undefined ? '' : txt).trim().replace(',', '.');
+    if(!/^[0-9]{1,5}(\.[0-9])?$/.test(t)) return NaN;
+    return Math.round(parseFloat(t) * 10);
+  }
+  function fmtDec(x10){ return (x10 % 10 ? (x10 / 10).toFixed(1) : String(x10 / 10)).replace('.', ','); }
+  function d10(x){ return Math.round(x * 10); }
+  // Límites (en décimas): gramos de 0,1 a 5000; unidades de 0,1 a 100; carbohidratos de 0 a 1000 g
+  var LIM = {g:{bMin:10, bMax:50000, qMin:1, qMax:50000}, u:{bMin:1, bMax:1000, qMin:1, qMax:1000}, cMax:10000};
+  function alimMotivo(n, t, b10, c10){
+    n = String(n || '').trim();
+    if(!n) return 'Escribí el nombre del alimento.';
+    if(n.length > 60) return 'El nombre es muy largo (60 letras como máximo).';
+    if(t !== 'g' && t !== 'u') return 'Elegí si es por gramos o por unidad.';
+    if(!isFinite(b10)) return 'Escribí la cantidad de referencia (una decimal como máximo).';
+    if(b10 < LIM[t].bMin || b10 > LIM[t].bMax) return t === 'g' ? 'La cantidad tiene que ser de 1 a 5000 g.' : 'La cantidad tiene que ser de 0,1 a 100 unidades.';
+    if(!isFinite(c10)) return 'Escribí los gramos de carbohidratos (una decimal como máximo).';
+    if(c10 < 0 || c10 > LIM.cMax) return 'Los carbohidratos tienen que ser de 0 a 1000 g.';
+    if(t === 'g' && c10 > b10) return 'No puede tener más gramos de carbohidratos que su propio peso. Revisá los números.';
+    return '';
+  }
+  function itemOk(it){
+    if(!it || typeof it !== 'object') return false;
+    if(!/^[A-Za-z0-9_-]{4,40}$/.test(String(it.id || ''))) return false;
+    if(typeof it.b !== 'number' || typeof it.c !== 'number' || !isFinite(it.b) || !isFinite(it.c)) return false;
+    if(Math.abs(it.b * 10 - d10(it.b)) > 1e-6 || Math.abs(it.c * 10 - d10(it.c)) > 1e-6) return false;
+    return !alimMotivo(it.n, it.t, d10(it.b), d10(it.c));
+  }
+  function cleanItem(it){ return {id:String(it.id), n:String(it.n).trim(), t:it.t, b:d10(it.b) / 10, c:d10(it.c) / 10}; }
+  function cleanList(a){ return Array.isArray(a) ? a.filter(itemOk).map(cleanItem) : []; }
+  function unidades(q10){ return q10 === 10 ? 'unidad' : 'unidades'; }
+  function refTxt(it){ return fmtDec(d10(it.b)) + (it.t === 'g' ? ' g' : ' ' + unidades(d10(it.b))) + ' = ' + fmtDec(d10(it.c)) + ' g CH'; }
+  // Carbohidratos de una porción como fracción exacta de décimas de gramo: cantidad × CH de referencia ÷ cantidad de referencia.
+  // Se suma con enteros grandes (sin redondeos intermedios) y recién al final se corta para abajo.
+  function fracPorcion(q10, it){ return {n:BigInt(q10) * BigInt(d10(it.c)), d:BigInt(d10(it.b))}; }
+  var BIG0 = BigInt(0), BIG1 = BigInt(1), BIG10 = BigInt(10);
+  function bgcd(a, b){ while(b){ var t = a % b; a = b; b = t; } return a; }
+  function fracSum(a, b){ var n = a.n * b.d + b.n * a.d, d = a.d * b.d, g = bgcd(n, d) || BIG1; return {n:n / g, d:d / g}; }
+  function fracDec(f){ return Number(f.n / f.d); } // décimas, cortado para abajo
+  function norm(x){ return String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function sortAlim(a){ return a.slice().sort(function(x, y){ return x.n.localeCompare(y.n, 'es', {sensitivity:'base'}); }); }
+  function newAlimId(){ return 'al-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); }
+
+  var alim = (function(){
+    try{
+      var p = JSON.parse(localStorage.getItem(ALIMKEY) || 'null');
+      if(p && Array.isArray(p.items)) return {items:cleanList(p.items), pend:Array.isArray(p.pend) ? p.pend : [], srv:!!p.srv,
+        inval:Array.isArray(p.inval) ? p.inval : [], at:String(p.at || ''), err:''};
+    }catch(e){}
+    return {items:[], pend:[], srv:false, inval:[], at:'', err:''};
+  })();
+  function saveAlim(){ try{ localStorage.setItem(ALIMKEY, JSON.stringify({items:alim.items, pend:alim.pend, srv:alim.srv, inval:alim.inval, at:alim.at})); }catch(e){} }
+  function viewAlim(){ return (sync.rol === 'familia') ? ((remote && remote.alimentos) || []) : alim.items; }
+
+  // Diferencias entre dos listas: operaciones para la planilla + texto para el registro
+  function diffAlim(base, nueva){
+    var ops = [], txt = [], bm = {}, nm = {};
+    base.forEach(function(it){ bm[it.id] = it; });
+    nueva.forEach(function(it){ nm[it.id] = it; });
+    sortAlim(nueva).forEach(function(it){
+      var o = bm[it.id];
+      if(!o){ ops.push({op:'set', item:cleanItem(it)}); txt.push('+ ' + it.n + ': ' + refTxt(it)); }
+      else if(o.n !== it.n || o.t !== it.t || o.b !== it.b || o.c !== it.c){
+        ops.push({op:'set', item:cleanItem(it)});
+        txt.push('✎ ' + (o.n === it.n ? it.n : o.n + ' → ' + it.n) + ': ' + (refTxt(o) === refTxt(it) ? refTxt(it) : refTxt(o) + ' → ' + refTxt(it)));
+      }
+    });
+    sortAlim(base).forEach(function(o){ if(!nm[o.id]){ ops.push({op:'del', id:o.id}); txt.push('− ' + o.n + ' (' + refTxt(o) + ')'); } });
+    return {ops:ops, txt:txt};
+  }
+  function applyOps(items, ops){
+    var out = items.map(cleanItem);
+    ops.forEach(function(op){
+      if(op.op === 'del'){ out = out.filter(function(x){ return x.id !== op.id; }); return; }
+      if(op.op !== 'set' || !itemOk(op.item)) return;
+      var i = -1;
+      out.forEach(function(x, j){ if(x.id === op.item.id) i = j; });
+      if(i >= 0) out[i] = cleanItem(op.item); else out.push(cleanItem(op.item));
+    });
+    return out;
+  }
+  function joinLim(lista){
+    var out = [], largo = 0;
+    for(var i = 0; i < lista.length; i++){
+      var resto = lista.length - i;
+      var extra = ' · y ' + resto + ' cambio' + (resto === 1 ? '' : 's') + ' más (ver hoja Alimentos)';
+      if(largo + lista[i].length + 3 + (i < lista.length - 1 ? extra.length : 0) > 600){ return (out.join(' · ') + extra).slice(0, 600); }
+      out.push(lista[i]); largo += lista[i].length + 3;
+    }
+    return out.join(' · ').slice(0, 600);
+  }
+
+  /* ---------- Editor de la tabla (con la misma contraseña que las dosis) ---------- */
+  var alimBase = null, alimDraft = null, afEdit = null, afT = 'g', alimPor = '';
+  function alimEditing(){ return !!unlockedBy && !!alimDraft && sync.rol !== 'familia'; }
+  function resetAlimDraft(){
+    alimBase = alim.items.map(cleanItem);
+    alimDraft = alimBase.map(cleanItem);
+    afEdit = null;
+    if($('alim-form')) $('alim-form').hidden = true;
+  }
+  function alimDiff(){ return (alimBase && alimDraft) ? diffAlim(alimBase, alimDraft) : {ops:[], txt:[]}; }
+
+  function renderAlim(){
+    var fam = sync.rol === 'familia';
+    var ed = alimEditing();
+    var lista = sortAlim(ed ? alimDraft : viewAlim());
+    var q = norm($('alim-q').value);
+    $('alim-q').hidden = lista.length < 8;
+    var box = $('alim-rows');
+    box.innerHTML = '';
+    var bm = {};
+    if(ed) alimBase.forEach(function(it){ bm[it.id] = it; });
+    if(!lista.length){
+      var p = document.createElement('p'); p.className = 'hint';
+      p.textContent = fam ? 'Todavía no hay alimentos cargados en la planilla.' : (ed ? 'Todavía no hay alimentos. Tocá "Agregar alimento".' : 'Todavía no hay alimentos. Desbloqueá para agregarlos, o cargalos en la hoja Alimentos de la planilla.');
+      box.appendChild(p);
+    }
+    lista.filter(function(it){ return !q || norm(it.n).indexOf(q) >= 0; }).forEach(function(it){
+      var row = document.createElement('div');
+      row.className = 'alim-row';
+      if(ed){
+        var o = bm[it.id];
+        if(!o) row.classList.add('nuevo');
+        else if(o.n !== it.n || o.t !== it.t || o.b !== it.b || o.c !== it.c) row.classList.add('cambiado');
+      }
+      row.dataset.id = it.id;
+      var b = document.createElement('b'); b.textContent = it.n; row.appendChild(b);
+      if(ed){
+        var e = document.createElement('button'); e.type = 'button'; e.className = 'chip fx'; e.textContent = 'Editar';
+        e.setAttribute('aria-label', 'Editar ' + it.n);
+        e.addEventListener('click', function(){ openAf(it); });
+        row.appendChild(e);
+        var d = document.createElement('button'); d.type = 'button'; d.className = 'band-del fx'; d.textContent = '×';
+        d.setAttribute('aria-label', 'Quitar ' + it.n);
+        d.addEventListener('click', function(){
+          alimDraft = alimDraft.filter(function(x){ return x.id !== it.id; });
+          $('alim-msg').className = 'hint'; $('alim-msg').textContent = 'Quitaste ' + it.n + '. Tocá "Guardar alimentos" para que quede.';
+          renderAlim();
+        });
+        row.appendChild(d);
+      }
+      var r = document.createElement('span'); r.className = 'ar'; r.textContent = refTxt(it); row.appendChild(r);
+      box.appendChild(row);
+    });
+    $('alim-lockchips').hidden = fam || !!unlockedBy;
+    $('alim-actions').hidden = !ed;
+    // Estado de la sincronización
+    var st = '', inval = fam ? ((remote && remote.alimInval) || []) : alim.inval;
+    if(fam) st = lista.length + (lista.length === 1 ? ' alimento' : ' alimentos') + ' · los carga el usuario principal o la planilla.';
+    else if(sync.rol === 'principal' && syncReady()){
+      if(alim.pend.length) st = 'Hay cambios sin enviar a la planilla: se envían solos cuando haya internet.';
+      else if(alim.err === 'clave') st = 'No se pudo leer la hoja Alimentos: la clave no es correcta.';
+      else if(alim.err === 'registro') st = 'La planilla tiene el script de antes: actualizalo a la versión 12 (INSTRUCCIONES) para usar la hoja Alimentos y las fotos.';
+      else if(alim.srv) st = 'Igual que la hoja Alimentos de la planilla ✓' + (alim.at ? ' (revisada a las ' + alim.at + ')' : '');
+      else st = 'Todavía no se comparó con la planilla.';
+    } else st = 'Guardada solo en este celular.';
+    if(inval.length) st += ' Ojo: ' + (inval.length === 1 ? '1 fila de la hoja Alimentos no se usa porque tiene' : inval.length + ' filas de la hoja Alimentos no se usan porque tienen') + ' datos incompletos o raros (' +
+      inval.slice(0, 4).map(function(x){ return 'fila ' + x.fila + ': ' + x.motivo; }).join('; ') + (inval.length > 4 ? '; …' : '') + ').';
+    $('alim-st').textContent = st;
+    $('alim-st').className = 'hint' + (inval.length || alim.err === 'clave' || alim.err === 'registro' ? ' bad' : '');
+  }
+  $('alim-q').addEventListener('input', renderAlim);
+  $('alim-unlock').addEventListener('click', function(){ if(!unlockedBy) $('btn-lock').click(); });
+
+  function paintAf(){
+    document.querySelectorAll('[data-af-t]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.afT === afT ? 'true' : 'false'); });
+    $('af-b-lbl').textContent = afT === 'g' ? 'Cantidad (g)' : 'Cantidad (unidades)';
+    var n = $('af-n').value.trim(), b10 = parseDec1($('af-b').value), c10 = parseDec1($('af-c').value);
+    var m = (n && $('af-b').value && $('af-c').value) ? alimMotivo(n, afT, b10, c10) : '';
+    $('af-ej').textContent = (n && !m && isFinite(b10) && isFinite(c10)) ? fmtDec(b10) + (afT === 'g' ? ' g' : ' ' + unidades(b10)) + ' de ' + n + ' = ' + fmtDec(c10) + ' g de carbohidratos' : '';
+  }
+  function openAf(it){
+    afEdit = it ? it.id : null;
+    afT = it ? it.t : 'g';
+    $('af-n').value = it ? it.n : '';
+    $('af-b').value = it ? fmtDec(d10(it.b)) : '100';
+    $('af-c').value = it ? fmtDec(d10(it.c)) : '';
+    $('af-msg').textContent = '';
+    $('af-ok').textContent = it ? 'Guardar en la lista' : 'Agregar a la lista';
+    paintAf();
+    $('alim-form').hidden = false;
+    try{ $('af-n').focus({preventScroll:false}); }catch(e){} // al instante: nunca le saca el cursor a otro campo
+  }
+  document.querySelectorAll('[data-af-t]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var antes = afT; afT = b.dataset.afT;
+      if(antes !== afT){ if(antes === 'g' && $('af-b').value === '100') $('af-b').value = '1'; else if(antes === 'u' && $('af-b').value === '1') $('af-b').value = '100'; }
+      paintAf();
+    });
+  });
+  ['af-n', 'af-b', 'af-c'].forEach(function(id){ $(id).addEventListener('input', function(){ $('af-msg').textContent = ''; paintAf(); }); });
+  $('af-cancel').addEventListener('click', function(){ $('alim-form').hidden = true; afEdit = null; });
+  $('alim-new').addEventListener('click', function(){ if(alimEditing()) openAf(null); });
+  $('af-ok').addEventListener('click', function(){
+    if(!alimEditing()) return;
+    var n = $('af-n').value.replace(/\s+/g, ' ').trim(), b10 = parseDec1($('af-b').value), c10 = parseDec1($('af-c').value);
+    var m = alimMotivo(n, afT, b10, c10);
+    if(!m && alimDraft.some(function(x){ return x.id !== afEdit && x.t === afT && norm(x.n) === norm(n); })) m = 'Ya hay un "' + n + '" ' + (afT === 'g' ? 'por gramos' : 'por unidad') + ' en la tabla.';
+    if(m){ $('af-msg').textContent = m; return; }
+    var it = {id:afEdit || newAlimId(), n:n, t:afT, b:b10 / 10, c:c10 / 10};
+    if(afEdit) alimDraft = alimDraft.map(function(x){ return x.id === afEdit ? it : x; }); else alimDraft.push(it);
+    $('alim-form').hidden = true;
+    $('alim-msg').className = 'hint';
+    $('alim-msg').textContent = (afEdit ? 'Cambiaste ' : 'Agregaste ') + n + '. Tocá "Guardar alimentos" para que quede.';
+    afEdit = null;
+    renderAlim();
+  });
+  $('alim-discard').addEventListener('click', function(){
+    resetAlimDraft(); renderAlim();
+    $('alim-msg').className = 'hint'; $('alim-msg').textContent = 'Cambios de la tabla descartados.';
+  });
+  $('alim-save').addEventListener('click', function(){
+    if(!alimEditing()) return;
+    var d = alimDiff();
+    if(!d.txt.length){ $('alim-msg').className = 'hint'; $('alim-msg').textContent = 'No hay cambios para guardar.'; return; }
+    var ul = $('chg-list'); ul.innerHTML = '';
+    d.txt.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    $('chg-who').textContent = 'Los cambia: ' + unlockedBy + '. Queda anotado en el registro.';
+    chgMode = 'alim';
+    showOv($('ov-chg'), $('chg-cancel'));
+  });
+  function guardarAlimentos(){
+    var d = alimDiff(), who = unlockedBy;
+    hideOv($('ov-chg'));
+    chgMode = 'dosis';
+    if(!d.ops.length){ lockEditor(); return; }
+    // Se aplican sobre la tabla actual (por si llegó algo de la planilla mientras se editaba)
+    alim.items = applyOps(alim.items, d.ops);
+    alim.pend = alim.pend.concat(d.ops.map(function(op){ var o = JSON.parse(JSON.stringify(op)); o.por = who; return o; }));
+    saveAlim();
+    newRec({tipo:'ajuste', momento:'Cambio de alimentos', glicemia:null, detalle:joinLim(d.txt), usuario:who});
+    flush(); renderHist();
+    lockEditor();
+    $('alim-msg').className = 'hint good';
+    $('alim-msg').textContent = 'Guardado ✓ Cambió ' + who + '. Desde ahora las comidas se arman con esta tabla.';
+    syncAlim();
+  }
+
+  /* ---------- Sincronización con la hoja Alimentos (usuario principal) ---------- */
+  var alimBusy = null;
+  function syncAlim(){
+    if(sync.rol !== 'principal' || !syncReady()){ renderAlim(); return Promise.resolve(); }
+    if(alimBusy) return alimBusy;
+    // Primera vez con planilla: lo que había en el celular se suma a la hoja
+    if(!alim.srv && !alim.pend.length && alim.items.length){
+      alim.pend = alim.items.map(function(it){ return {op:'set', item:cleanItem(it), por:'MIDOSIS'}; });
+      saveAlim();
+    }
+    var enviados = alim.pend.slice();
+    var pr = enviados.length ? apiPost({clave:sync.clave, accion:'alimentos', ops:enviados}, 30000) : apiGet({clave:sync.clave, accion:'alimentos'});
+    alimBusy = pr.then(function(res){
+      if(res && res.ok && !Array.isArray(res.alimentos)){ alim.err = 'registro'; return; } // planilla con el script anterior a la versión 12
+      if(!res || !res.ok || !Array.isArray(res.alimentos)){ alim.err = (res && res.error) || 'error'; return; }
+      alim.err = '';
+      if(enviados.length) alim.pend = alim.pend.slice(enviados.length);
+      var nuevos = cleanList(res.alimentos);
+      // Cambios hechos a mano en la planilla: quedan anotados en el registro (y le llegan a la familia)
+      if(!enviados.length && alim.srv && !alim.pend.length){
+        var dif = diffAlim(alim.items, nuevos);
+        if(dif.txt.length){ newRec({tipo:'ajuste', momento:'Cambio de alimentos', glicemia:null, detalle:joinLim(dif.txt), usuario:'Planilla'}); flush(); renderHist(); }
+      }
+      alim.items = nuevos; alim.srv = true; alim.at = nowStr();
+      alim.inval = Array.isArray(res.invalidas) ? res.invalidas.slice(0, 20) : [];
+      saveAlim();
+      if(!unlockedBy) resetAlimDraft();
+    }, function(){ alim.err = 'red'; }).then(function(){
+      alimBusy = null; renderAlim();
+      if(!$('ov-alim').hidden) renderPicker();
+    });
+    return alimBusy;
+  }
+  window.__midosisSyncAlim = function(){ return syncAlim(); }; // solo para pruebas
+
+  /* ---------- Fotos del plato: se guardan en el celular (IndexedDB) hasta que suben a Drive ---------- */
+  var fdbP = null, memFoto = {}, fotoWrites = {};
+  var FOTO_MAX = 8; // intentos automáticos; después hay que tocar "Enviar pendientes"
+  function fdb(){
+    if(!fdbP) fdbP = new Promise(function(ok, ko){
+      try{
+        var rq = indexedDB.open('midosis-fotos', 1);
+        rq.onupgradeneeded = function(){ rq.result.createObjectStore('f', {keyPath:'id'}); };
+        rq.onsuccess = function(){ ok(rq.result); };
+        rq.onerror = function(){ ko(rq.error); };
+      }catch(e){ ko(e); }
+    });
+    return fdbP;
+  }
+  function ftx(modo, fn){
+    return fdb().then(function(db){
+      return new Promise(function(ok, ko){
+        var tx = db.transaction('f', modo), rq = fn(tx.objectStore('f'));
+        tx.oncomplete = function(){ ok(rq ? rq.result : undefined); };
+        tx.onerror = function(){ ko(tx.error); };
+        tx.onabort = function(){ ko(tx.error); };
+      });
+    });
+  }
+  function fput(o){ return ftx('readwrite', function(st){ return st.put(o); }); }
+  function fget(id){ return ftx('readonly', function(st){ return st.get(id); }); }
+  function esUrlFoto(u){ return typeof u === 'string' && /^https:\/\/drive\.google\.com\/[A-Za-z0-9_\-\/?=&.]{5,280}$/.test(u); }
+  function fotosPend(){ return hist.filter(function(r){ return r.sync === 'ok' && r.foto === 'pend' && (r.fotoN || 0) < FOTO_MAX; }); }
+  function guardarFoto(rec, f){
+    var o = {id:rec.id, mini:f.mini, at:Date.now()};
+    if(rec.foto === 'pend'){ o.full = f.full; memFoto[rec.id] = o; }
+    fotoWrites[rec.id] = fput(o).catch(function(){}).then(function(){ delete fotoWrites[rec.id]; });
+  }
+  function subirFoto(r, ms){
+    var w = fotoWrites[r.id] || Promise.resolve();
+    return w.then(function(){ return memFoto[r.id] || fget(r.id).catch(function(){ return null; }); }).then(function(o){
+      if(!o || !o.full){ r.foto = ''; r.fotoErr = 'perdida'; saveHist(); return; }
+      return apiPost({clave:sync.clave, accion:'foto', id:r.id, fecha:r.fecha, hora:r.hora, momento:r.momento, data:o.full.slice(o.full.indexOf(',') + 1)}, ms).then(function(res){
+        if(res && res.ok && esUrlFoto(res.url)){
+          r.foto = res.url; delete r.fotoErr; saveHist();
+          delete memFoto[r.id];
+          fput({id:r.id, mini:o.mini, at:o.at || Date.now()}).catch(function(){}); // la foto grande ya está en Drive
+          return;
+        }
+        var e = (res && res.error) || 'error';
+        if(e === 'foto-formato' || e === 'id'){ r.foto = ''; r.fotoErr = e; saveHist(); return; }
+        if(e === 'registro'){ r.fotoN = FOTO_MAX; r.fotoErr = 'script'; saveHist(); } // planilla con el script anterior a la versión 12
+        throw new Error(e);
+      });
+    });
+  }
+  function escalar(img, max, q){
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    var cx = c.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c.width, c.height);
+    cx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', q);
+  }
+  function procesarFoto(file){
+    return new Promise(function(ok, ko){
+      if(!file || !/^image\//.test(file.type || 'image/')) return ko(new Error('tipo'));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function(){
+        try{ var o = {full:escalar(img, 1280, 0.72), mini:escalar(img, 640, 0.7)}; URL.revokeObjectURL(url); ok(o); }
+        catch(e){ URL.revokeObjectURL(url); ko(e); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); ko(new Error('img')); };
+      img.src = url;
+    });
+  }
+  // Borra del celular las fotos de registros que ya no están en el historial
+  function limpiarFotos(){
+    var ids = {};
+    hist.forEach(function(r){ ids[r.id] = true; });
+    ftx('readwrite', function(st){
+      var rq = st.openCursor();
+      rq.onsuccess = function(){ var c = rq.result; if(!c) return; if(!ids[c.key]) c.delete(); c.continue(); };
+      return null;
+    }).catch(function(){});
+  }
+
+  function fotoEnHist(r){
+    var ft = document.createElement('span'); ft.className = 'ft';
+    if(sync.rol === 'familia'){
+      if(esUrlFoto(r.foto)){
+        var a = document.createElement('a'); a.href = r.foto; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver foto del plato';
+        ft.appendChild(a);
+      }
+      return ft;
+    }
+    var img = document.createElement('img'); img.alt = 'Foto del plato'; img.hidden = true;
+    img.addEventListener('click', function(){ verFoto(r); });
+    ft.appendChild(img);
+    (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){ if(o && o.mini){ img.src = o.mini; img.hidden = false; } }).catch(function(){});
+    var b = document.createElement('button'); b.type = 'button';
+    b.textContent = r.foto === 'pend' ? ((r.fotoN || 0) >= FOTO_MAX ? (r.fotoErr === 'script' ? 'Foto · falta actualizar el script de la planilla' : 'Foto · no subió: Personalizar → Enviar pendientes') : 'Foto · se sube a Drive cuando haya internet') : (r.foto === 'local' ? 'Foto · solo en este celular' : 'Ver foto');
+    b.addEventListener('click', function(){ verFoto(r); });
+    ft.appendChild(b);
+    return ft;
+  }
+  function verFoto(r){
+    $('foto-sub').textContent = r.momento + ' · ' + dayLabel(r.fecha) + ' a las ' + r.hora;
+    $('foto-drive').hidden = !esUrlFoto(r.foto);
+    if(esUrlFoto(r.foto)) $('foto-drive').href = r.foto;
+    $('foto-img').removeAttribute('src');
+    (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){
+      if(o && (o.mini || o.full)) $('foto-img').src = o.mini || o.full;
+      else $('foto-sub').textContent += ' · La foto ya no está en este celular' + (esUrlFoto(r.foto) ? ': abrila en Drive.' : '.');
+    }).catch(function(){});
+    showOv($('ov-foto'), $('foto-close'));
+  }
+  $('foto-close').addEventListener('click', function(){ hideOv($('ov-foto')); });
+
+  /* ---------- Armado de la comida con la tabla ---------- */
+  var pickTarget = null;
+  function renderPicker(){
+    var q = norm($('al-q').value);
+    var lista = sortAlim(alim.items);
+    var vis = lista.filter(function(it){ return !q || norm(it.n).indexOf(q) >= 0; });
+    var box = $('al-list'); box.innerHTML = '';
+    vis.forEach(function(it){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'al-pick fx';
+      b.dataset.id = it.id;
+      b.appendChild(document.createTextNode(it.n));
+      var s2 = document.createElement('span'); s2.textContent = refTxt(it); b.appendChild(s2);
+      b.addEventListener('click', function(){
+        var t = pickTarget; hideOv($('ov-alim'));
+        if(t) t.add(it);
+      });
+      box.appendChild(b);
+    });
+    $('al-empty').textContent = !lista.length ? 'La tabla está vacía. Cargá alimentos en Personalizar → Tabla de alimentos o en la hoja Alimentos de la planilla.' :
+      (!vis.length ? 'No hay "' + $('al-q').value.trim() + '" en la tabla. Podés agregarlo abajo como otro alimento.' : '');
+  }
+  function openPicker(plate){
+    pickTarget = plate;
+    $('al-q').value = ''; $('al-on').value = ''; $('al-oc').value = ''; $('al-omsg').textContent = '';
+    renderPicker();
+    showOv($('ov-alim'), null);
+    syncAlim();
+  }
+  $('al-q').addEventListener('input', renderPicker);
+  $('al-close').addEventListener('click', function(){ hideOv($('ov-alim')); });
+  $('al-oadd').addEventListener('click', function(){
+    var n = $('al-on').value.replace(/\s+/g, ' ').trim(), c10 = parseDec1($('al-oc').value);
+    var m = !n ? 'Escribí qué es.' : (!isFinite(c10) || c10 > LIM.cMax ? 'Escribí los gramos de carbohidratos (de 0 a 1000, una decimal como máximo).' : '');
+    if(m){ $('al-omsg').textContent = m; return; }
+    var t = pickTarget; hideOv($('ov-alim'));
+    if(t) t.add({id:'otro', n:n.slice(0, 60), t:'x', b:1, c:c10 / 10});
+  });
+
+  function makePlate(boxId, chEl, onCh, titulo){
+    var box = $(boxId);
+    box.className = 'plate';
+    box.innerHTML = '<div class="plate-head"><span class="label">' + titulo + '</span></div>' +
+      '<div class="pl-items"></div>' +
+      '<div class="pl-tot" hidden></div>' +
+      '<p class="hint pl-msg" hidden></p>' +
+      '<div class="chips"><button type="button" class="chip fx pl-add">+ Agregar alimento</button>' +
+      '<button type="button" class="chip fx pl-cam"><svg class="ico" aria-hidden="true" style="width:18px;height:18px;vertical-align:-3px"><use href="#i-camera"/></svg> Sacar foto</button>' +
+      '<button type="button" class="chip fx pl-gal">Foto de la galería</button></div>' +
+      '<div class="pl-photo" hidden><img alt="Foto del plato"><button type="button" class="chip fx pl-rm">Quitar foto</button></div>' +
+      '<p class="hint pl-fmsg" hidden></p>' +
+      '<input class="hidden-input pl-fcam" type="file" accept="image/*" capture="environment" tabindex="-1" aria-label="Sacar foto del plato">' +
+      '<input class="hidden-input pl-fgal" type="file" accept="image/*" tabindex="-1" aria-label="Elegir foto del plato">';
+    var q = function(sel){ return box.querySelector(sel); };
+    var items = [], foto = null, auto = null, manual = false;
+    var api = {};
+
+    function chFrac(x){
+      if(x.it.t === 'x') return {n:BigInt(d10(x.it.c)), d:BIG1};
+      var L = LIM[x.it.t];
+      if(!isFinite(x.q10) || x.q10 < L.qMin || x.q10 > L.qMax) return null;
+      return fracPorcion(x.q10, x.it);
+    }
+    function chOf(x){ var f = chFrac(x); return f ? fracDec(f) : null; }
+    function msg(txt){ var m = q('.pl-msg'); m.hidden = !txt; m.textContent = txt || ''; }
+    function recalc(){
+      var exacto = {n:BIG0, d:BIG1}, falta = [];
+      items.forEach(function(x){
+        var f = chFrac(x);
+        x.pc.textContent = f === null ? (x.qtxt ? 'Cantidad no válida' : 'Falta la cantidad') : '= ' + fmtDec(fracDec(f)) + ' g CH';
+        x.pc.classList.toggle('falta', f === null);
+        if(f === null) falta.push(x.it.n); else exacto = fracSum(exacto, f);
+      });
+      var tot = fracDec(exacto), justo = exacto.n % exacto.d === BIG0; // décimas (para abajo) y si la cuenta da justo
+      var te = q('.pl-tot');
+      manual = false; msg('');
+      if(!items.length){
+        te.hidden = true;
+        if(auto !== null) chEl.value = ''; // el total venía de los alimentos que se quitaron
+        auto = null; onCh(); return;
+      }
+      te.hidden = false;
+      if(falta.length){
+        te.className = 'pl-tot bad';
+        te.textContent = 'Completá la cantidad de ' + falta.join(', ') + ' para calcular el total.';
+        auto = null; chEl.value = ''; onCh(); return;
+      }
+      var g = Number(exacto.n / (exacto.d * BIG10)); // gramos enteros, siempre para abajo (como las unidades)
+      if(g > 999){
+        te.className = 'pl-tot bad';
+        te.textContent = 'Total: ' + fmtDec(tot) + ' g CH. Es demasiado (más de 999 g): revisá las cantidades.';
+        auto = null; chEl.value = ''; onCh(); return;
+      }
+      te.className = 'pl-tot';
+      te.textContent = 'Total: ' + fmtDec(tot) + ' g CH' + ((tot % 10 || !justo) ? ' → ' + g + ' g (redondeado para abajo)' : '');
+      auto = g; chEl.value = String(g);
+      onCh();
+    }
+    chEl.addEventListener('input', function(){
+      if(auto === null) return;
+      manual = chEl.value !== String(auto);
+      msg(manual ? 'Cambiaste el total a mano. La tabla da ' + auto + ' g. Si cambiás los alimentos, se vuelve a calcular.' : '');
+    });
+    function render(){
+      var list = q('.pl-items'); list.innerHTML = '';
+      items.forEach(function(x, i){
+        var row = document.createElement('div'); row.className = 'pl-item';
+        var pn = document.createElement('span'); pn.className = 'pn'; pn.textContent = x.it.n; row.appendChild(pn);
+        if(x.it.t !== 'x'){
+          var pq = document.createElement('span'); pq.className = 'pq';
+          var inp = document.createElement('input'); inp.className = 'num-in'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+          inp.maxLength = 7; inp.value = x.qtxt; inp.placeholder = '---';
+          inp.setAttribute('aria-label', 'Cantidad de ' + x.it.n + (x.it.t === 'g' ? ' en gramos' : ' en unidades'));
+          inp.addEventListener('input', function(){ x.qtxt = inp.value.trim(); x.q10 = parseDec1(x.qtxt); recalc(); });
+          x.inp = inp;
+          pq.appendChild(inp);
+          var un = document.createElement('span'); un.className = 'unit'; un.textContent = x.it.t === 'g' ? 'g' : 'unid.'; pq.appendChild(un);
+          row.appendChild(pq);
+        }
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'band-del fx'; del.textContent = '×';
+        del.setAttribute('aria-label', 'Quitar ' + x.it.n);
+        del.addEventListener('click', function(){ items.splice(i, 1); render(); });
+        row.appendChild(del);
+        var pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = x.it.t === 'x' ? 'Carbohidratos escritos a mano' : refTxt(x.it); row.appendChild(pr);
+        var pc = document.createElement('span'); pc.className = 'pc'; row.appendChild(pc);
+        x.pc = pc;
+        list.appendChild(row);
+      });
+      recalc();
+    }
+    api.add = function(it){
+      var x = {it:{id:it.id, n:it.n, t:it.t, b:it.b, c:it.c}, qtxt:'', q10:NaN};
+      items.push(x);
+      render();
+      if(x.inp) setTimeout(function(){
+        var a = document.activeElement;
+        if(a && a !== document.body && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a !== x.inp) return;
+        try{ x.inp.focus(); }catch(e){}
+      }, 120);
+    };
+    api.reset = function(){ items = []; foto = null; auto = null; manual = false; paintFoto(); q('.pl-fmsg').hidden = true; render(); };
+    api.count = function(){ return items.length; };
+    api.manual = function(){ return manual; };
+    api.foto = function(){ return foto ? {full:foto.full, mini:foto.mini} : null; };
+    api.text = function(){
+      if(!items.length) return '';
+      var t = items.map(function(x){
+        var c = chOf(x);
+        if(x.it.t === 'x') return x.it.n + ' (' + fmtDec(c) + ' g CH, a mano)';
+        return x.it.n + ' ' + fmtDec(x.q10) + ' ' + (x.it.t === 'g' ? 'g' : unidades(x.q10)) + ' (' + fmtDec(c) + ' g CH)';
+      }).join(' + ');
+      if(manual) t += ' · Total cambiado a mano (la tabla daba ' + auto + ' g)';
+      return t.slice(0, 600);
+    };
+    function paintFoto(){
+      q('.pl-photo').hidden = !foto;
+      if(foto) q('.pl-photo img').src = foto.mini; else q('.pl-photo img').removeAttribute('src');
+    }
+    function onFile(inp){
+      var f = inp.files && inp.files[0];
+      inp.value = '';
+      if(!f) return;
+      var fm = q('.pl-fmsg'); fm.hidden = false; fm.className = 'hint pl-fmsg'; fm.textContent = 'Preparando la foto…';
+      procesarFoto(f).then(function(o){ foto = o; paintFoto(); fm.hidden = true; },
+        function(){ fm.className = 'hint bad pl-fmsg'; fm.textContent = 'No se pudo leer la foto. Probá de nuevo.'; });
+    }
+    q('.pl-add').addEventListener('click', function(){ openPicker(api); });
+    q('.pl-cam').addEventListener('click', function(){ q('.pl-fcam').click(); });
+    q('.pl-gal').addEventListener('click', function(){ q('.pl-fgal').click(); });
+    q('.pl-fcam').addEventListener('change', function(){ onFile(this); });
+    q('.pl-fgal').addEventListener('change', function(){ onFile(this); });
+    q('.pl-rm').addEventListener('click', function(){ foto = null; paintFoto(); });
+    q('.pl-photo img').addEventListener('click', function(){ if(foto){ $('foto-sub').textContent = 'Todavía no se registró.'; $('foto-drive').hidden = true; $('foto-img').src = foto.mini; showOv($('ov-foto'), $('foto-close')); } });
+    render();
+    return api;
+  }
+  var mPlate = makePlate('m-plate', chIn, function(){ $('btn-ok').disabled = !mealReady(); }, '¿Qué vas a comer?');
+  var cPlate = makePlate('c-plate', $('c-ch'), function(){ $('c-ok').disabled = !colReady(); }, 'Armar con la tabla (opcional)');
+  window.__midosisPlate = {m:mPlate, c:cPlate}; // solo para pruebas
+
 
   /* ---------- App instalable ---------- */
   (function(){
@@ -2575,22 +3268,27 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       ch: (typeof f.ch === 'number') ? f.ch : null,
       nph: f.nph || 0, bolo: f.bolo || 0, correccion: f.correccion || 0, rapi: f.rapi || 0,
       fueraHorario: !!f.fueraHorario, detalle: f.detalle || '', usuario: f.usuario || '',
+      comida: String(f.comida || '').slice(0, 600),
       sync: (sync.rol === 'principal' && syncReady()) ? 'pend' : 'local'
     };
+    // Foto del plato: 'pend' = falta subirla a Drive; 'local' = solo en este celular; o la dirección de Drive
+    rec.foto = f.foto ? (rec.sync === 'pend' ? 'pend' : 'local') : '';
     hist.push(rec);
     saveHist();
     return rec;
   }
   function addRecord(res, hora){
     return newRec({tipo:'dosis', hora:hora, momento:MEALS[res.meal].name, meal:res.meal, glicemia:res.g, tendencia:res.tr, ch:res.ch,
-                   nph:res.nph, bolo:res.bolo, correccion:res.corr, rapi:res.rapi, fueraHorario:offHours});
+                   nph:res.nph, bolo:res.bolo, correccion:res.corr, rapi:res.rapi, fueraHorario:offHours,
+                   comida:res.comida, foto:res.foto});
   }
   function payload(r){
     return {id:r.id, fecha:r.fecha, hora:r.hora, tipo:r.tipo || 'dosis', momento:r.momento,
             glicemia:(typeof r.glicemia === 'number' ? r.glicemia : null), tendencia:r.tendencia || '',
             ch:(typeof r.ch === 'number' ? r.ch : null), nph:r.nph,
             bolo:r.bolo, correccion:r.correccion, rapi:r.rapi, fueraHorario:!!r.fueraHorario,
-            detalle:r.detalle || '', usuario:r.usuario || ''};
+            detalle:r.detalle || '', usuario:r.usuario || '',
+            comida:r.comida || '', foto:(esUrlFoto(r.foto) ? r.foto : ''), fotoPend:r.foto === 'pend'};
   }
   // Muestra cómo quedó el envío a la planilla en un texto (después de confirmar algo)
   function syncStatus(rec, el, colores){
@@ -2610,9 +3308,9 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       p.then(function(v){ clearTimeout(t); ok(v); }, function(e){ clearTimeout(t); ko(e); });
     });
   }
-  function apiPost(obj){
+  function apiPost(obj, ms){
     return withTimeout(fetch(sync.url, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(obj)})
-      .then(function(r){ return r.json(); }), 25000);
+      .then(function(r){ return r.json(); }), ms || 25000);
   }
   function apiGet(params){
     var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
@@ -2626,23 +3324,47 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   }
 
   // Envía los pendientes de a uno, en orden. Devuelve una promesa.
+  // Primero intenta subir la foto (si hay) para que vaya en el mail; si no sube, el registro sale igual y la foto después.
   function flush(){
     if(syncing) return syncP.then(function(){ return flush(); }); // espera al envío en curso
     if(sync.rol !== 'principal' || !syncReady()){ renderSyncChip(); return Promise.resolve(); }
     var pend = hist.filter(function(r){ return r.sync === 'pend'; });
-    if(!pend.length){ renderSyncChip(); return Promise.resolve(); }
+    if(!pend.length && !fotosPend().length){ renderSyncChip(); return Promise.resolve(); }
     syncing = true; renderSyncChip();
     var chain = Promise.resolve(true);
+    var probadas = {};
     pend.forEach(function(r){
       chain = chain.then(function(seguir){
         if(!seguir) return false;
-        return apiPost({clave:sync.clave, registro:payload(r)}).then(function(res){
+        var antes = Promise.resolve();
+        if(r.foto === 'pend' && !r.fotoIntento){
+          probadas[r.id] = true;
+          antes = subirFoto(r, 40000).catch(function(){ r.fotoIntento = true; r.fotoN = (r.fotoN || 0) + 1; saveHist(); });
+        }
+        return antes.then(function(){ return apiPost({clave:sync.clave, registro:payload(r)}); }).then(function(res){
           if(res && res.ok){ r.sync = 'ok'; saveHist(); lastErr = ''; return true; }
           lastErr = (res && res.error) || 'error';
           if(lastErr !== 'clave' && lastErr !== 'error') { r.sync = 'rech'; r.err = lastErr; saveHist(); return true; }
           return false;
         }, function(){ lastErr = 'red'; return false; });
       });
+    });
+    // Fotos que quedaron para después (el registro ya está en la planilla): se pegan en su fila
+    chain = chain.then(function(seguir){
+      if(seguir === false) return;
+      var c2 = Promise.resolve(true);
+      fotosPend().forEach(function(r){
+        if(probadas[r.id]) return;
+        c2 = c2.then(function(s){
+          if(!s) return false;
+          return subirFoto(r, 60000).then(function(){ return true; }, function(e){
+            r.fotoN = (r.fotoN || 0) + 1; saveHist();
+            if(e && e.message === 'clave') lastErr = 'clave';
+            return false;
+          });
+        });
+      });
+      return c2;
     });
     syncP = chain.then(function(){ syncing = false; renderSyncChip(); renderHist(); }, function(){ syncing = false; renderSyncChip(); });
     return syncP;
@@ -2663,6 +3385,7 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
       if(syncing){ cls = 'pend'; txt = 'Enviando…'; }
       else if(lastErr === 'clave'){ cls = 'err'; txt = 'Clave incorrecta'; }
       else if(n){ cls = 'pend'; txt = n + (n === 1 ? ' pendiente' : ' pendientes'); }
+      else if(fotosPend().length){ cls = 'pend'; txt = fotosPend().length === 1 ? '1 foto pendiente' : fotosPend().length + ' fotos pendientes'; }
       else { cls = 'ok'; txt = 'Planilla al día ✓'; }
     }
     c.className = 'sync-chip ' + cls;
@@ -2718,6 +3441,8 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
           (r.rapi ? (hasCh ? ' (CH ' + r.bolo + ' + corr. ' + r.correccion + ')' : ' (bolo ' + r.bolo + ' + corr. ' + r.correccion + ')') : '');
         else dd.textContent = String(r.detalle || '') + (tipo === 'colacion' && hasCh ? ' · ' + r.ch + ' g CH' : '');
         row.appendChild(hh); row.appendChild(mm); row.appendChild(gl); row.appendChild(dd);
+        if(r.comida && r.comida !== r.detalle){ var dc = document.createElement('span'); dc.className = 'dc'; dc.textContent = 'Comió: ' + r.comida; row.appendChild(dc); }
+        if(r.foto) row.appendChild(fotoEnHist(r));
         box.appendChild(row);
       });
     });
@@ -2729,10 +3454,12 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     return apiGet({clave:sync.clave, dias:'7'}).then(function(res){
       if(res && res.ok && Array.isArray(res.registros)){
         lastErr = '';
-        remote = {at:nowStr(), registros:res.registros, config:(validCfg(res.config) ? res.config : (remote && remote.config) || null)};
+        remote = {at:nowStr(), registros:res.registros, config:(validCfg(res.config) ? res.config : (remote && remote.config) || null),
+                  alimentos:(Array.isArray(res.alimentos) ? cleanList(res.alimentos) : (remote && remote.alimentos) || []),
+                  alimInval:(Array.isArray(res.alimInvalidas) ? res.alimInvalidas.slice(0, 20) : [])};
         try{ localStorage.setItem(REMKEY, JSON.stringify(remote)); }catch(e){}
       } else { lastErr = (res && res.error) || 'error'; }
-    }, function(){ lastErr = 'red'; }).then(function(){ renderSyncChip(); renderHist(); renderDoseTable(); renderCorrTable(); famHipoCheck(); });
+    }, function(){ lastErr = 'red'; }).then(function(){ renderSyncChip(); renderHist(); renderDoseTable(); renderCorrTable(); renderAlim(); famHipoCheck(); });
   }
 
   function applyRole(){
@@ -2746,14 +3473,14 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
     $('push-box').hidden = !fam;
     renderAv();
     if(fam){ $('timer-pill').hidden = true; $('hipo-pill').hidden = true; } else updHipo();
-    renderDoseTable(); renderCorrTable();
+    renderDoseTable(); renderCorrTable(); resetAlimDraft(); renderAlim();
     renderSyncChip(); renderHist();
   }
 
   document.querySelectorAll('[data-sync-rol]').forEach(function(b){
     b.addEventListener('click', function(){
       sync.rol = b.dataset.syncRol; saveSync(); lastErr = ''; $('sync-msg').textContent = '';
-      applyRole(); if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); }
+      applyRole(); if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); syncAlim(); }
     });
   });
   $('sync-url').value = sync.url;
@@ -2770,16 +3497,16 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
         msg.className = 'hint good';
         msg.textContent = res.rol === 'principal' ? 'Conectado como usuario principal. Las dosis nuevas se guardan en la planilla.' : 'Conectado en modo familia (solo lectura).';
         lastErr = '';
-        if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); }
+        if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); syncAlim(); }
       } else { msg.className = 'hint bad'; msg.textContent = errText((res && res.error) || 'error'); }
     }, function(){ msg.className = 'hint bad'; msg.textContent = 'No se pudo conectar. Revisá la dirección y que haya internet.'; });
   });
-  $('sync-now').addEventListener('click', function(){ lastErr = ''; flush(); });
+  $('sync-now').addEventListener('click', function(){ lastErr = ''; hist.forEach(function(r){ if(r.foto === 'pend'){ r.fotoN = 0; } }); saveHist(); flush(); syncAlim(); });
   $('hist-refresh').addEventListener('click', loadRemote);
-  window.addEventListener('online', function(){ if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); } });
-  setInterval(function(){ if(sync.rol !== 'familia' && pendCount()) flush(); }, 120000);
+  window.addEventListener('online', function(){ if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); syncAlim(); } });
+  setInterval(function(){ if(sync.rol !== 'familia' && (pendCount() || fotosPend().length)) flush(); }, 120000);
   setInterval(function(){ if(sync.rol === 'familia') loadRemote(); }, 60000); // además de los avisos al instante
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); } } });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); syncAlim(); } } });
 
   /* ---------- Ajustes compartidos: el principal los publica, la familia ve las mismas tablas ---------- */
   var CFGSENT = 'midosis-cfg-enviada-v1';
@@ -2951,8 +3678,9 @@ svg.tri{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.8;stro
   updateHome();
   setInterval(updateHome, 20000);
   applyRole();
-  if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); }
+  if(sync.rol === 'familia') loadRemote(); else { flush(); pushConfig(); syncAlim(); }
   setTimeout(refrescarAvisos, 3000);
+  setTimeout(limpiarFotos, 8000);
   if(timer && sync.rol !== 'familia'){ if(timer.end <= Date.now()) finishTimer(); else { showTimer(); runTick(); requestWake(); } }
   if(hipo && sync.rol !== 'familia'){
     if(hipo.end && hipo.end <= Date.now()) finishHipoTimer();
