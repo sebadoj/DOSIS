@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDOSIS — Continuidad v9 → v11</title>
+<style>
+
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* MODO OSCURO (default) */
+    :root {
+      --bg:        #0e0e0e;
+      --bg2:       #141414;
+      --bg3:       #1a1a1a;
+      --bg4:       #222222;
+      --border:    #2c2c2c;
+      --border2:   #383838;
+      --accent:    #f0f0f0;
+      --accent2:   #aaaaaa;
+      --muted:     #666666;
+      --text:      #d8d8d8;
+      --text2:     #a8a8a8;
+      --hi:        #ffffff;
+      --tag-bg:    #232323;
+      --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --mono: 'SF Mono', 'Fira Mono', 'Courier New', monospace;
+    }
+
+    /* MODO CLARO (data-theme="light" en <html>) */
+    [data-theme="light"] {
+      --bg:        #ffffff;
+      --bg2:       #f8f8f8;
+      --bg3:       #f2f2f2;
+      --bg4:       #e8e8e8;
+      --border:    #e0e0e0;
+      --border2:   #cccccc;
+      --accent:    #111111;
+      --accent2:   #444444;
+      --muted:     #999999;
+      --text:      #333333;
+      --text2:     #666666;
+      --hi:        #000000;
+      --tag-bg:    #eeeeee;
+    }
+
+    html { font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+    }
+    a { color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--bg4);
+      padding: 0.1em 0.4em;
+      border-radius: 2px;
+      color: var(--accent);
+    }
+
+    /* ── LAYOUT ── */
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .site-header__title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+    .site-header__right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .site-header__unit {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .theme-toggle {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 2px;
+      padding: 0.3rem 0.7rem;
+      font-family: var(--font);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .theme-toggle:hover { background: var(--bg4); color: var(--hi); }
+    .theme-toggle__dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      flex-shrink: 0;
+    }
+
+    /* ── COVER ── */
+    .cover {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 6rem 2rem 5rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .cover__eyebrow {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border2);
+      padding: 0.25rem 0.7rem;
+      border-radius: 2px;
+      margin-bottom: 2rem;
+    }
+    .cover__title {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      color: var(--hi);
+      margin-bottom: 1.5rem;
+    }
+    .cover__sub {
+      font-size: 1.05rem;
+      color: var(--text2);
+      max-width: 560px;
+      line-height: 1.65;
+      margin-bottom: 2rem;
+    }
+    .cover__meta {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── CHAPTER DIVIDER ── */
+    .chapter {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      max-width: 980px;
+      margin: 3rem auto 0;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .chapter__num {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .chapter__title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+
+    /* ── SECTION ── */
+    .section {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 3.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section--alt { background: var(--bg2); }
+
+    .section__label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+    .section__title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--hi);
+      margin-bottom: 1.2rem;
+      line-height: 1.1;
+    }
+    .section__lead {
+      font-size: 1rem;
+      color: var(--text2);
+      max-width: 680px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── GRID ── */
+    .grid { display: grid; gap: 1px; margin: 2rem 0; }
+    .grid--2 { grid-template-columns: repeat(2, 1fr); }
+    .grid--3 { grid-template-columns: repeat(3, 1fr); }
+    .grid--4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 720px) {
+      .grid--2, .grid--3, .grid--4 { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 721px) and (max-width: 900px) {
+      .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg3);
+      padding: 1.6rem;
+      border: 1px solid var(--border);
+    }
+    .card__label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+    .card__title { font-size: 0.95rem; font-weight: 700; color: var(--hi); margin-bottom: 0.7rem; }
+    .card__body { font-size: 0.85rem; color: var(--text2); line-height: 1.65; }
+    .card__foot {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── TAG ── */
+    .tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 2px;
+      margin: 0.15rem 0.1rem;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-left: 3px solid var(--accent2);
+      padding: 1.2rem 1.6rem;
+      margin: 2rem 0;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .callout strong { color: var(--hi); }
+
+    /* ── FLOW STEPS (pipeline de posición) ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 2rem 0;
+      border: 1px solid var(--border);
+    }
+    .flow__step {
+      padding: 0.7rem 1.2rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .flow__step--active { background: var(--bg4); color: var(--hi); }
+    .flow__step:last-child { border-right: none; }
+
+    /* ── STEP LIST ── */
+    .steps { margin: 1.5rem 0; }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .step:last-child { border-bottom: none; }
+    .step__n {
+      width: 26px; height: 26px;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--accent2);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step__body { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+    .step__body strong { color: var(--hi); }
+
+    /* ── MONO BLOCK ── */
+    .mono {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1.2rem 1.6rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--text2);
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    [data-theme="light"] .mono { background: #f9f9f9; }
+    .mono .hi { color: var(--hi); }
+    .mono .field { color: #9cb8a0; }
+    .mono .example { color: #c8b87a; }
+    .mono .comment { color: var(--muted); }
+
+    /* ── PLATFORM TABLE ── */
+    .ptable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin: 1.5rem 0;
+    }
+    .ptable th {
+      background: var(--bg4);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.65rem;
+      padding: 0.65rem 1rem;
+      text-align: left;
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .ptable td {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .ptable tr:nth-child(even) td { background: var(--bg2); }
+    .ptable td strong { color: var(--hi); }
+
+    /* ── PLATFORM CARDS ── */
+    .platgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1px;
+      margin: 2rem 0;
+      border: 1px solid var(--border);
+    }
+    .platcard { background: var(--bg3); padding: 0; }
+    .platcard__head {
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg4);
+    }
+    .platcard__name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--hi);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .platcard__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 0.55rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .platcard__row:last-child { border-bottom: none; }
+    .platcard__key {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.07em;
+      padding-top: 0.1rem;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .platcard__val { color: var(--text); text-align: right; line-height: 1.4; }
+
+    /* ── QC LIST ── */
+    .qclist { list-style: none; margin: 1rem 0; }
+    .qclist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text2);
+    }
+    .qclist li:last-child { border-bottom: none; }
+    .qcbox {
+      width: 14px; height: 14px;
+      border: 1px solid var(--border2);
+      flex-shrink: 0;
+      margin-top: 4px;
+      border-radius: 2px;
+    }
+
+    /* ── ASPECT RATIO CARDS ── */
+    .ratios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .ratio-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .ratio-visual {
+      border: 2px solid var(--border2);
+      background: var(--bg4);
+      border-radius: 3px;
+    }
+    .ratio-9-16  { width: 42px; height: 74px; }
+    .ratio-1-1   { width: 62px; height: 62px; }
+    .ratio-16-9  { width: 100px; height: 56px; }
+    .ratio-4-5   { width: 50px; height: 62px; }
+    .ratio-card__name { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--hi); text-align: center; }
+    .ratio-card__ratio { font-size: 0.78rem; color: var(--muted); text-align: center; font-family: var(--mono); }
+    .ratio-card__desc { font-size: 0.72rem; color: var(--text2); text-align: center; line-height: 1.5; }
+    .ratio-card__specs { width: 100%; border-top: 1px solid var(--border); padding-top: 0.7rem; font-size: 0.68rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── SOCIAL TABLE ── */
+    .soc-plat { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin: 2rem 0; }
+    .soc-plat__head { background: var(--bg4); padding: 0.8rem 1.4rem; display: flex; align-items: center; gap: 0.8rem; border-bottom: 1px solid var(--border); }
+    .soc-plat__icon { font-size: 1.2rem; }
+    .soc-plat__name { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--hi); }
+    .soc-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border-bottom: 1px solid var(--border); font-size: 0.78rem; }
+    .soc-row:last-child { border-bottom: none; }
+    .soc-row--header { background: var(--bg4); }
+    .soc-cell { padding: 0.6rem 1rem; color: var(--text2); border-right: 1px solid var(--border); }
+    .soc-cell:last-child { border-right: none; }
+    .soc-row--header .soc-cell { color: var(--muted); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .soc-cell strong { color: var(--hi); }
+
+    /* ── ARCHIVAL GRID ── */
+    .archgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; border: 1px solid var(--border); margin: 2rem 0; }
+    .architem { background: var(--bg3); padding: 1.4rem 1.2rem; text-align: center; }
+    .architem__icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+    .architem__name { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--hi); margin-bottom: 0.4rem; }
+    .architem__desc { font-size: 0.7rem; color: var(--muted); line-height: 1.45; }
+
+    /* ── CONCLUSIONS ── */
+    .conclusions { margin: 2rem 0; }
+    .concl-item { display: flex; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+    .concl-item:last-child { border-bottom: none; }
+    .concl-num { font-size: 1.8rem; font-weight: 800; color: var(--bg4); line-height: 1; flex-shrink: 0; width: 2.5rem; text-align: right; }
+    .concl-title { font-size: 0.95rem; font-weight: 700; color: var(--hi); margin-bottom: 0.4rem; }
+    .concl-text { font-size: 0.85rem; color: var(--text2); line-height: 1.65; }
+
+    /* ── IMÁGENES / FIGURES ── */
+    .fig { border: 1px solid var(--border); overflow: hidden; margin: 2rem 0; }
+    .fig__img { width: 100%; display: block; object-fit: cover; object-position: center; }
+    .fig--16-9  .fig__img { aspect-ratio: 16 / 9; }
+    .fig--4-3   .fig__img { aspect-ratio: 4 / 3; }
+    .fig--1-1   .fig__img { aspect-ratio: 1 / 1; }
+    .fig--2-1   .fig__img { aspect-ratio: 2 / 1; }
+    .fig--cinema .fig__img { aspect-ratio: 2.39 / 1; }
+    .fig--auto .fig__img { aspect-ratio: auto; object-fit: contain; }
+    .fig__caption { padding: 0.55rem 1rem; background: var(--bg4); border-top: 1px solid var(--border); display: flex; align-items: baseline; gap: 0.8rem; }
+    .fig__caption-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
+    .fig__caption-text { font-size: 0.72rem; color: var(--text2); line-height: 1.5; }
+    .fig--overlay { position: relative; }
+    .fig--overlay .fig__img { filter: brightness(0.55); }
+    .fig__overlay-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 1.8rem 1.6rem 1.4rem; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%); }
+    .fig__overlay-title { font-size: 1.1rem; font-weight: 800; color: #ffffff; letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 0.3rem; }
+    .fig__overlay-sub { font-size: 0.72rem; color: rgba(255,255,255,0.65); letter-spacing: 0.04em; }
+    .fig-grid { display: grid; gap: 1px; border: 1px solid var(--border); margin: 2rem 0; overflow: hidden; }
+    .fig-grid--2 { grid-template-columns: repeat(2, 1fr); }
+    .fig-grid--3 { grid-template-columns: repeat(3, 1fr); }
+    .fig-grid--4 { grid-template-columns: repeat(4, 1fr); }
+    .fig-grid__item { display: flex; flex-direction: column; }
+    .fig-grid__item img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+    .fig-grid__caption { padding: 0.5rem 0.8rem; background: var(--bg4); border-top: 1px solid var(--border); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+
+    /* ── FLOWCHARTS ── */
+    .fc { margin: 2rem 0; overflow-x: auto; }
+    .fc-v { display: flex; flex-direction: column; align-items: center; }
+    .fc-h { display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; width: fit-content; min-width: 100%; }
+    .fc-node { background: var(--bg3); border: 1px solid var(--border2); padding: 0.7rem 1.4rem; font-size: 0.78rem; font-weight: 700; color: var(--hi); text-align: center; line-height: 1.3; min-width: 150px; max-width: 220px; position: relative; }
+    .fc-node__sub { font-size: 0.62rem; font-weight: 400; color: var(--text2); margin-top: 0.3rem; display: block; }
+    .fc-node--terminal { border-radius: 100px; background: var(--bg4); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); min-width: 90px; padding: 0.5rem 1.4rem; }
+    .fc-node--choice { width: 100px; height: 100px; min-width: unset; max-width: unset; padding: 0; border: none; background: transparent; position: relative; display: flex; align-items: center; justify-content: center; margin: 0.5rem 0; }
+    .fc-node--choice::before { content: ''; position: absolute; width: 72px; height: 72px; background: var(--bg3); border: 1px solid var(--border2); transform: rotate(45deg); }
+    .fc-node--choice .fc-node__label { position: relative; z-index: 1; font-size: 0.65rem; font-weight: 700; color: var(--hi); text-align: center; line-height: 1.25; max-width: 60px; }
+    .fc-node--io { clip-path: polygon(10% 0%, 100% 0%, 90% 100%, 0% 100%); background: var(--bg3); border: none; box-shadow: inset 0 0 0 1px var(--border2); padding: 0.7rem 2rem; font-size: 0.75rem; color: var(--text2); font-weight: 600; }
+    .fc-node--active { background: var(--bg4); border-color: var(--accent2); color: var(--hi); }
+    .fc-arrow-v { display: flex; flex-direction: column; align-items: center; position: relative; }
+    .fc-arrow-v__line { width: 1px; height: 2rem; background: var(--border2); }
+    .fc-arrow-v__head { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--border2); }
+    .fc-arrow-v__label { position: absolute; left: calc(50% + 6px); top: 50%; transform: translateY(-50%); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    .fc-arrow-h { display: flex; flex-direction: row; align-items: center; position: relative; flex-shrink: 0; }
+    .fc-arrow-h__line { height: 1px; width: 2.5rem; background: var(--border2); }
+    .fc-arrow-h__head { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid var(--border2); }
+    .fc-arrow-h__label { position: absolute; left: 50%; top: calc(50% - 1.1rem); transform: translateX(-50%); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    .fc-split { display: flex; flex-direction: row; align-items: flex-start; gap: 2rem; justify-content: center; }
+    .fc-split-branch { display: flex; flex-direction: column; align-items: center; }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .site-footer__left { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .site-footer__right { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.05em; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .fig-grid--2, .fig-grid--3, .fig-grid--4 { grid-template-columns: 1fr; }
+      .soc-row { grid-template-columns: 1fr 1fr; }
+    }
+
+  
+  @media print {
+    @page { size: A4; margin: 18mm 16mm; }
+    .card, .callout, .step, .fig, .ptable, table, tr, .stack__layer, .concl-item, .qclist li, .platcard,
+    .ratio-card, .architem, .soc-plat, .soc-row, .fc-node, .flow__step, .chapter, .cover { break-inside: avoid; page-break-inside: avoid; }
+    h1, h2, h3, .chapter__title, .section__title, .section__label { break-after: avoid; page-break-after: avoid; }
+    p { orphans: 3; widows: 3; }
+    .wrap { max-width: 100% !important; }
+    .site-header { position: static !important; }
+    .theme-toggle { display: none !important; }
+    .cover__title { font-size: 3.4rem !important; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><span class="site-header__title">MIDOSIS · Proyecto DIABETES</span><div class="site-header__right"><span class="site-header__unit">Continuidad · v9 → v11</span><button class="theme-toggle" onclick="toggleTheme()"><span class="theme-toggle__dot" id="tdot"></span><span id="tlabel">Fondo Claro</span></button></div></header>
+<div class="cover"><span class="cover__eyebrow">Resumen de continuidad · 20261127</span><h1 class="cover__title">MIDOSIS<br>versión 11</h1><p class="cover__sub">Conteo de carbohidratos, avisos al celular y al reloj de la familia, hipoglicemia con cuenta regresiva en todos los celulares. Estado, decisiones y próximos pasos.</p><p class="cover__meta">Repo sebadoj/DOSIS · commit 29b578b · midosis-v11 · Fuente de verdad: 2026-11-27_midosis-v9-a-v11.md</p></div>
+<div class="chapter"><span class="chapter__num">01</span><span class="chapter__title">Estado actual</span></div>
+<section class="section section--alt"><span class="section__label">Resumen</span><h2 class="section__title">Dónde quedó el trabajo</h2><p class="section__lead">MIDOSIS está en la versión 11. La planilla de Google ya tiene Firebase configurado y el celular de Papá recibe avisos. El celular de Mamá no termina de activar los avisos porque Chrome nunca muestra el pedido de permiso de notificaciones.</p><div class="grid grid--3"><div class="card"><span class="card__label">Versión</span><div class="card__title">11 · 20261125</div><div class="card__body">Cálculo por carbohidratos, avisos push, HIPO en la familia, activación de avisos con tiempo límite por paso.</div><div class="card__foot">sw.js: midosis-v11 · próxima: 12</div></div><div class="card"><span class="card__label">Familia</span><div class="card__title">Papá OK · Mamá pendiente</div><div class="card__body">Papá anotado en la hoja Avisos y recibiendo. Mamá: dar el permiso de notificaciones a mano en Ajustes y en Chrome.</div><div class="card__foot">Usuarios: Juane carga · Mamá y Papá en modo familia</div></div><div class="card"><span class="card__label">Pruebas</span><div class="card__title">0 fallas</div><div class="card__body">412 cálculos de dosis · 85 pruebas v10 · 63 flujos v9 · 15 de avisos · 106 del script · 4 del service worker.</div><div class="card__foot">Sin probar: Firebase real completo, Samsung, reloj, iPhone</div></div></div></section>
+<div class="chapter"><span class="chapter__num">02</span><span class="chapter__title">Reglas de oro vigentes</span></div>
+<section class="section"><span class="section__label">Cálculo</span><h2 class="section__title">Dosis por comida y corrección</h2><p class="section__lead">RAPI = piso(gramos de carbohidratos × relación ÷ 15) + corrección. Relación actual: 1 U cada 15 g. Redondeo siempre para abajo.</p><table class="ptable"><thead><tr><th>Momento</th><th>Horario</th><th>NPH</th><th>RAPI</th></tr></thead><tbody><tr><td>Desayuno</td><td>8:00 a 11:00</td><td>12 U</td><td>CH + corrección</td></tr><tr><td>Almuerzo</td><td>12:00 a 15:00</td><td>—</td><td>CH + corrección</td></tr><tr><td>Merienda</td><td>16:00 a 18:00</td><td>—</td><td>CH + corrección</td></tr><tr><td>Cena</td><td>20:00 a 22:00</td><td>—</td><td>CH + corrección</td></tr><tr><td>Pre dormir</td><td>22:00 a 24:00</td><td>12 U</td><td>— (sin corrección)</td></tr><tr><td>Fuera de hora</td><td>sin horario</td><td>—</td><td>solo corrección</td></tr></tbody></table><table class="ptable"><thead><tr><th>Glicemia (mg/dL)</th><th>Corrección RAPI</th></tr></thead><tbody><tr><td>Menos de 180</td><td>0 U</td></tr><tr><td>180 a 230</td><td>1 U</td></tr><tr><td>231 a 280</td><td>2 U</td></tr><tr><td>281 a 330</td><td>3 U</td></tr><tr><td>331 a 380</td><td>4 U</td></tr><tr><td>381 a 430</td><td>5 U</td></tr><tr><td>… +1 U cada 50</td><td>hasta 981–999: 17 U</td></tr></tbody></table><div class="callout"><strong>Elecciones de Seba (v10):</strong> redondeo siempre para abajo · más de 330 sigue +1 U cada 50 · la colación solo registra · avisos propios de MIDOSIS con Firebase. Contraseñas para cambiar dosis: Juane y MamaPapa.</div></section>
+<div class="chapter"><span class="chapter__num">03</span><span class="chapter__title">Versiones de esta conversación</span></div>
+<section class="section section--alt"><span class="section__label">Historial</span><h2 class="section__title">v9, v10 y v11</h2><div class="grid grid--3"><div class="card"><span class="card__label">v9 · 20261118</span><div class="card__title">Dosis, tendencia, HIPO, colación</div><div class="card__body">Dosis fijas editables con contraseña y registro del cambio. Tendencia de 5 flechas. Hipoglicemia: primera y segunda ingesta con 15 min, alarma y "¡Ya estás bien!" (> 80 con ↑ o ↗). Colación. HIPO en rojo y mail con HIPO grande.</div></div><div class="card"><span class="card__label">v10 · 20261125</span><div class="card__title">Carbohidratos y familia</div><div class="card__body">Campo de carbohidratos en las 4 comidas, escala de corrección nueva, relación editable. Ajustes sincronizados. Avisos push al celular y al reloj. Cuenta y alarma de HIPO en los celulares de la familia, aviso a los 15 min con respaldo de la planilla.</div></div><div class="card"><span class="card__label">v11 · 20261125</span><div class="card__title">Activar avisos sin trabas</div><div class="card__body">Cada paso de "Activar avisos" muestra qué hace, tiene tiempo límite y explica qué hacer si falla (service worker, Firebase, permiso, planilla).</div></div></div></section>
+<div class="chapter"><span class="chapter__num">04</span><span class="chapter__title">Cómo funciona la sincronización</span></div>
+<section class="section"><span class="section__label">Flujo</span><h2 class="section__title">Del celular de Juane a la familia</h2><div class="steps"><div class="step"><span class="step__n">1</span><div class="step__body"><strong>Juane confirma</strong> una dosis, un paso de HIPO, una colación o un cambio de dosis.</div></div><div class="step"><span class="step__n">2</span><div class="step__body">La app lo manda a la <strong>Planilla de Google</strong> (si no hay internet, queda pendiente y se manda al volver).</div></div><div class="step"><span class="step__n">3</span><div class="step__body">El script guarda la fila (las HIPO en rojo), manda el <strong>mail</strong> y un <strong>aviso push</strong> por Firebase a cada celular anotado en la hoja Avisos.</div></div><div class="step"><span class="step__n">4</span><div class="step__body">En la familia el aviso aparece aunque MIDOSIS esté cerrada y pasa al <strong>reloj</strong>. Con MIDOSIS abierta, se actualiza al instante.</div></div><div class="step"><span class="step__n">5</span><div class="step__body">En una HIPO, la familia ve la <strong>cuenta de 15 min</strong> y suena la alarma. A los 15 min llega el aviso "Pasaron 15 minutos" (lo manda el celular de Juane; la planilla hace de respaldo).</div></div></div><div class="callout"><strong>Borrar en la planilla:</strong> desaparece en los celulares de la familia, pero no en el de Juane (tiene su propio historial). Borrar la fila entera; no tocar la fila 1, los ID ni el orden de las columnas.</div></section>
+<div class="chapter"><span class="chapter__num">05</span><span class="chapter__title">Pendientes</span></div>
+<section class="section section--alt"><span class="section__label">Próximos pasos</span><h2 class="section__title">Lo que falta hacer</h2><ul class="qclist"><li><span class="qcbox"></span><span><strong>Celular de Mamá:</strong> dar el permiso de notificaciones a mano (Ajustes → Aplicaciones → MIDOSIS/Chrome → Notificaciones; Chrome → sebadoj.github.io → Permisos → Notificaciones) y volver a tocar Activar avisos. Si no anda, pedir el modelo del teléfono.</span></li><li><span class="qcbox"></span><span><strong>Versión 12 propuesta (sin aprobar):</strong> mensaje con los pasos para dar el permiso y que MIDOSIS siga sola cuando el permiso queda dado.</span></li><li><span class="qcbox"></span><span><strong>Idea:</strong> que borrar en la planilla también borre en el celular de Juane.</span></li><li><span class="qcbox"></span><span>Revisar reloj, "No molestar" y optimización de batería en cada celular de la familia.</span></li><li><span class="qcbox"></span><span>Prueba real completa: comida con carbohidratos, HIPO entera con la familia, cambio de relación.</span></li><li><span class="qcbox"></span><span>Confirmar decisiones de Claude: corrección protegida con contraseña, paso "Control", "Ya estás bien" sin segunda ingesta, registrar comidas con 0 U.</span></li><li><span class="qcbox"></span><span>Actualizar midosis-pwa.zip (quedó en v8).</span></li></ul></section>
+<div class="chapter"><span class="chapter__num">06</span><span class="chapter__title">Contexto para retomar</span></div>
+<section class="section"><span class="section__label">Datos clave</span><h2 class="section__title">Rutas, archivos y reglas</h2><div class="mono"><span class="comment"># Repo y app</span><br><span class="hi">sebadoj/DOSIS</span> · rama main · commit 29b578b<br>https://sebadoj.github.io/DOSIS/<br><br><span class="comment"># Mac</span><br>Desktop/COLOURCLAUDE/DIABETES/MIDOSIS/midosis-pwa/<br>Desktop/COLOURCLAUDE/DIABETES/MIDOSIS/continuidad/<br><br><span class="comment"># Versionado: subir los tres</span><br>index.html  APP_VERSION / APP_DATE / .appver<br>sw.js       VERSION = 'midosis-vN'   (próxima: 12)<br><br><span class="comment"># Codigo.gs de la Mac = claves reales + Firebase. Nunca al repo.</span><br>FIREBASE_VAPID = 'B…'   <span class="comment"># con comillas simples</span><br>FIREBASE_WEB / FIREBASE_CUENTA = { … }   <span class="comment"># sin comillas alrededor</span></div><div class="conclusions"><div class="concl-item"><span class="concl-num">01</span><div><div class="concl-title">Cero errores en dosis</div><div class="concl-text">Antes de tocar el cálculo, correr las matrices completas contra las reglas de oro.</div></div></div><div class="concl-item"><span class="concl-num">02</span><div><div class="concl-title">Nombres y textos de Seba</div><div class="concl-text">RAPI, NPH y los textos de hipoglicemia no se cambian; si un dato médico es ambiguo, preguntar antes.</div></div></div><div class="concl-item"><span class="concl-num">03</span><div><div class="concl-title">Datos guardados</div><div class="concl-text">No cambiar claves de localStorage sin migración (ajustes en midosis-ajustes-v4).</div></div></div></div></section>
+<footer class="site-footer"><span class="site-footer__left">MIDOSIS · Proyecto DIABETES</span><span class="site-footer__right">Continuidad v9 → v11 · Sebastián Rodríguez</span></footer>
+<script>
+function toggleTheme(){var h=document.documentElement,l=h.getAttribute('data-theme')==='light';document.getElementById('tlabel').textContent=l?'Fondo Claro':'Fondo Oscuro';document.getElementById('tdot').style.background=l?'':'#444';l?h.removeAttribute('data-theme'):h.setAttribute('data-theme','light');}
+</script>
+</body>
+</html>
