@@ -1,11 +1,14 @@
 /**
- * MIDOSIS · Registro familiar (versión 13)
+ * MIDOSIS · Registro familiar (versión 14)
  * Script para una Planilla de Google: guarda cada dosis (con carbohidratos), hipoglicemia, colación y
  * cambio de dosis; avisa por mail y con notificaciones al celular (Firebase) a la familia.
  * Desde la versión 12: tabla de alimentos (hoja "COMIDAS" desde la v13), qué comió y foto del plato (en la carpeta
  * compartida de Drive que pegues en CARPETA_FOTOS_LINK, o en "MIDOSIS fotos" al lado de la planilla).
  * Las hipoglicemias quedan en rojo, el mail dice HIPO bien grande y a los 15 minutos de cada ingesta
  * llega otro aviso para volver a medir.
+ * Desde la versión 14: Mamá y Papá (clave de lectura) pueden corregir o anular registros, cambiar las dosis fijas
+ * y agregar alimentos; fotos de los alimentos (hoja "COMIDAS fotos"); aviso de la segunda dosis por comida alta
+ * en grasa (a las 2 horas) a todos los celulares anotados, también al de Juane.
  *
  * Instalación: ver INSTRUCCIONES.md
  *   1. Cambiá las dos claves de abajo por palabras tuyas, distintas entre sí.
@@ -17,7 +20,7 @@
 
 // Clave para GUARDAR dosis: solo la usa el teléfono del usuario principal.
 var CLAVE_ESCRITURA = 'cambiar-clave-principal';
-// Clave para LEER el registro: la usan los teléfonos de la familia.
+// Clave de la FAMILIA: lee el registro y, desde la versión 14, corrige registros, cambia dosis fijas y agrega alimentos.
 var CLAVE_LECTURA = 'cambiar-clave-familia';
 
 // ===== Avisos al celular (Firebase Cloud Messaging). Si quedan en null, solo se mandan mails. =====
@@ -40,13 +43,18 @@ var HOJA_AVISOS = 'Avisos';
 var HOJA_ALIMENTOS = 'COMIDAS';
 var HOJA_ALIMENTOS_VIEJA = 'Alimentos'; // nombre de la versión 12: se renombra sola
 var CARPETA_FOTOS = 'MIDOSIS fotos';
+var HOJA_FOTOS_ALIM = 'COMIDAS fotos';
+var COL_FOTOS_ALIM = ['ID del alimento (no tocar)', 'Versión', 'Miniatura (no tocar)', 'Por', 'Modificado'];
+var ARCHIVO_FOTOS_INICIALES = 'MIDOSIS-fotos-comidas-v14.json';
+var GRASA_MS_MAX = 6 * 60 * 60 * 1000;
 var COL_ALIM = ['ID (no tocar)', 'Alimento', 'Medida (g o unidad)', 'Cantidad de referencia', 'Carbohidratos (g)', 'Grupo', 'Fuente', 'Modificado', 'Por'];
 var HIPO_MS = 15 * 60 * 1000;
-// Columnas nuevas siempre al final, para no mover las filas viejas (12–15: versión 9; 16: versión 10; 17–18: versión 12)
+// Columnas nuevas siempre al final, para no mover las filas viejas (12–15: versión 9; 16: versión 10; 17–18: versión 12; 19–20: versión 14)
 // Desde la versión 10, "RAPI bolo" es la RAPI por carbohidratos.
 var COLUMNAS = ['ID', 'Fecha', 'Hora', 'Momento', 'Glicemia (mg/dL)', 'NPH (U)', 'RAPI bolo (U)',
                 'RAPI corrección (U)', 'RAPI total (U)', 'Fuera de horario', 'Registrado',
-                'Tipo', 'Tendencia', 'Detalle', 'Usuario', 'Carbohidratos (g)', 'Comida', 'Foto'];
+                'Tipo', 'Tendencia', 'Detalle', 'Usuario', 'Carbohidratos (g)', 'Comida', 'Foto', 'Correcciones', 'Anulado'];
+var COL_CORR = 19, COL_ANUL = 20;
 var TIPOS = { dosis: 'Dosis', hipo: 'HIPO', colacion: 'Colación', ajuste: 'Cambio de dosis' };
 var TENDENCIAS = { sube: '↑ Sube rápido', sube45: '↗ Sube', estable: '→ Estable', baja45: '↘ Baja', baja: '↓ Baja rápido' };
 var GLICEMIA_BAJA = 70;
@@ -71,15 +79,18 @@ function configurar() {
   }
   var av = ss.getSheetByName(HOJA_AVISOS) || ss.insertSheet(HOJA_AVISOS);
   if (av.getLastRow() === 0) {
-    av.appendRow(['Celular', 'Token (no tocar)', 'Alta', 'Último aviso']);
+    av.appendRow(['Celular', 'Token (no tocar)', 'Alta', 'Último aviso', 'Rol']);
     av.setFrozenRows(1);
-    av.getRange(1, 1, 1, 4).setFontWeight('bold');
-  }
+    av.getRange(1, 1, 1, 5).setFontWeight('bold');
+  } else if (String(av.getRange(1, 5).getValue() || '') !== 'Rol') av.getRange(1, 5).setValue('Rol').setFontWeight('bold');
   hojaAlimentos_();
+  hojaFotosAlim_();
   // Fuerza el pedido de permisos (mail, Drive para las fotos, conexiones externas y temporizadores)
   MailApp.getRemainingDailyQuota();
   carpetaFotos_();
   if (firebaseListo_()) { UrlFetchApp.getRequest('https://oauth2.googleapis.com/token'); ScriptApp.getProjectTriggers(); }
+  // Versión 14: si subiste el archivo de fotos de la guía Roche a la carpeta de fotos, se cargan ahora
+  try { var n = cargarFotosComidas(); if (n) Logger.log('Fotos de alimentos cargadas: ' + n); } catch (e) { Logger.log(e.message); }
 }
 
 /** Si la planilla es de una versión anterior, agrega los encabezados nuevos al final. */
@@ -102,29 +113,41 @@ function doGet(e) {
     return json_({ ok: true, firebase: firebaseListo_() ? { config: FIREBASE_WEB, vapidKey: FIREBASE_VAPID } : null });
   }
   if (p.accion === 'alimentos') { var al = leerAlimentos_(); return json_({ ok: true, alimentos: al.alimentos, invalidas: al.invalidas }); }
+  if (p.accion === 'fotosAlim') return json_(fotosAlim_(String(p.ids || '').split(',')));
+  // Versión 14: un día puntual (para navegar días anteriores en REGISTRO)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 14, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
   var dias = Math.min(Math.max(parseInt(p.dias, 10) || 7, 1), 90);
   var tabla = { alimentos: [], invalidas: [] };
   try { tabla = leerAlimentos_(); } catch (err) { }
-  return json_({ ok: true, registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
+  return json_({ ok: true, version: 14, registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
 }
 
 function doPost(e) {
   var datos;
   try { datos = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'formato' }); }
   if (!datos || (datos.clave !== CLAVE_ESCRITURA && datos.clave !== CLAVE_LECTURA)) return json_({ ok: false, error: 'clave' });
-  // Los celulares de la familia (clave de lectura) solo pueden anotarse para recibir avisos
-  if (datos.accion === 'suscribir') return json_(suscribir_(datos.token, datos.nombre));
+  var principal = datos.clave === CLAVE_ESCRITURA;
+  if (datos.accion === 'suscribir') return json_(suscribir_(datos.token, datos.nombre, principal ? 'principal' : 'familia'));
   if (datos.accion === 'desuscribir') return json_(desuscribir_(datos.token));
   if (datos.accion === 'probar_aviso') return json_(probarAviso_(datos.token));
-  if (datos.clave !== CLAVE_ESCRITURA) return json_({ ok: false, error: 'clave' });
-  if (datos.accion === 'probar') return json_({ ok: true, rol: 'principal', avisos: firebaseListo_() });
+  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), version: 14 });
+  // Versión 14: lo que también puede hacer la familia (Mamá y Papá)
   if (datos.accion === 'config') return json_(guardarConfig_(datos.config));
-  if (datos.accion === 'alarma') return json_(alarmaHipo_(datos.id));
   if (datos.accion === 'alimentos') return json_(aplicarAlimentos_(datos.ops));
-  if (datos.accion === 'foto') return json_(guardarFoto_(datos));
+  if (datos.accion === 'fotoAlim') return json_(guardarFotoAlim_(datos));
+  if (datos.accion === 'editar') return json_(editar_(datos));
+  if (datos.accion === 'alarma') { if (!principal) return json_({ ok: false, error: 'clave' }); return json_(alarmaHipo_(datos.id)); }
+  if (datos.accion === 'grasaListo') {
+    if (!principal) return json_({ ok: false, error: 'clave' });
+    guardarGrasaPend_(grasaPend_().filter(function (x) { return x.id !== String(datos.id || ''); }));
+    return json_({ ok: true });
+  }
+  if (datos.accion === 'foto') { if (!principal) return json_({ ok: false, error: 'clave' }); return json_(guardarFoto_(datos)); }
   var r = datos.registro;
   var err = validar_(r);
   if (err) return json_({ ok: false, error: err });
+  // La familia no registra dosis, HIPO ni colaciones: solo cambios (de dosis fijas o de alimentos)
+  if (!principal && r.tipo !== 'ajuste') return json_({ ok: false, error: 'clave' });
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -148,6 +171,7 @@ function doPost(e) {
   var push = 0;
   try { push = avisarCelulares_(r); } catch (err2) { /* el registro y el mail ya quedaron */ }
   try { seguirHipo_(r); } catch (err3) { }
+  try { seguirGrasa_(r); } catch (err4) { }
   return json_({ ok: true, mails: enviados, avisos: push });
 }
 
@@ -179,12 +203,21 @@ function validar_(r) {
   if ((r.comida || r.foto || r.fotoPend) && r.tipo !== 'dosis' && r.tipo !== 'colacion') return 'comida';
   var nums = ['nph', 'bolo', 'correccion', 'rapi'];
   for (var i = 0; i < nums.length; i++) if (!entero_(r[nums[i]])) return nums[i];
+  // Versión 14: comida alta en grasa (70 % ahora y el resto a las 2 horas) y su segunda dosis
+  r.parte2 = r.parte2 === true;
+  if (r.parte2 && (r.tipo !== 'dosis' || !/^[A-Za-z0-9-]{8,64}$/.test(String(r.de || '')))) return 'parte2';
+  if (r.grasa !== undefined && r.grasa !== null && r.grasa !== '') {
+    var gz = r.grasa;
+    if (r.tipo !== 'dosis' || typeof gz !== 'object' || typeof gz.fin !== 'number' || !isFinite(gz.fin) || !entero_(gz.u) || gz.u < 1 || gz.u > 50) return 'grasa';
+    r.grasa = { fin: Math.round(gz.fin), u: gz.u };
+  } else r.grasa = null;
+  if (r.parte2 && (r.glicemia === null || r.glicemia === undefined || r.glicemia === '')) r.glicemia = null;
   if (r.tipo === 'ajuste') {
     if (r.glicemia !== null && r.glicemia !== undefined && r.glicemia !== '') return 'glicemia';
     r.glicemia = null;
     if (!r.detalle) return 'detalle';
     if (!r.usuario) return 'usuario';
-  } else if (!entero_(r.glicemia)) return 'glicemia';
+  } else if (!(r.parte2 && r.glicemia === null) && !entero_(r.glicemia)) return 'glicemia';
   if (r.tipo !== 'dosis' && (r.nph || r.bolo || r.correccion || r.rapi)) return 'dosis';
   if (r.tipo === 'colacion' && !r.detalle) return 'detalle';
   if (r.tipo === 'hipo' && !r.detalle) return 'detalle';
@@ -213,27 +246,36 @@ function existe_(hoja, id) {
   return false;
 }
 
-function leer_(dias) {
+/** dias > 0: los últimos días. fecha 'YYYY-MM-DD': solo ese día. */
+function leer_(dias, fecha) {
   var hoja = hojaRegistro_();
   var n = hoja.getLastRow();
   if (n < 2) return [];
-  var limite = new Date();
-  limite.setHours(0, 0, 0, 0);
-  limite.setDate(limite.getDate() - (dias - 1));
-  var tz = Session.getScriptTimeZone();
-  var corte = Utilities.formatDate(limite, tz, 'yyyy-MM-dd');
+  var corte = '';
+  if (!fecha) {
+    var limite = new Date();
+    limite.setHours(0, 0, 0, 0);
+    limite.setDate(limite.getDate() - (dias - 1));
+    corte = Utilities.formatDate(limite, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
   var filas = hoja.getRange(2, 1, n - 1, COLUMNAS.length).getDisplayValues();
   var out = [];
   for (var i = 0; i < filas.length; i++) {
     var f = filas[i];
-    if (!f[0] || f[1] < corte) continue;
-    out.push({ id: f[0], fecha: f[1], hora: f[2], momento: f[3], glicemia: f[4] === '' ? null : Number(f[4]), nph: Number(f[5]),
-               bolo: Number(f[6]), correccion: Number(f[7]), rapi: Number(f[8]), fueraHorario: f[9] === 'SI',
-               tipo: codigo_(TIPOS, f[11]) || 'dosis', tendencia: codigo_(TENDENCIAS, f[12]), detalle: f[13] || '', usuario: f[14] || '',
-               ch: (f[15] === '' || f[15] === undefined) ? null : Number(f[15]),
-               comida: f[16] || '', foto: urlFoto_(f[17]) ? f[17] : '' });
+    if (!f[0]) continue;
+    if (fecha ? f[1] !== fecha : f[1] < corte) continue;
+    out.push(filaObj_(f));
   }
   return out;
+}
+
+function filaObj_(f) {
+  return { id: f[0], fecha: f[1], hora: f[2], momento: f[3], glicemia: f[4] === '' ? null : Number(f[4]), nph: Number(f[5]),
+           bolo: Number(f[6]), correccion: Number(f[7]), rapi: Number(f[8]), fueraHorario: f[9] === 'SI',
+           tipo: codigo_(TIPOS, f[11]) || 'dosis', tendencia: codigo_(TENDENCIAS, f[12]), detalle: f[13] || '', usuario: f[14] || '',
+           ch: (f[15] === '' || f[15] === undefined) ? null : Number(f[15]),
+           comida: f[16] || '', foto: urlFoto_(f[17]) ? f[17] : '',
+           correcciones: String(f[COL_CORR - 1] || ''), anulado: String(f[COL_ANUL - 1] || '') === 'SI' };
 }
 
 function codigo_(mapa, texto) {
@@ -271,6 +313,10 @@ function avisar_(r) {
     filas.push('<b>NPH:</b> ' + r.nph + ' U',
                '<b>RAPI:</b> ' + r.rapi + ' U <span style="font-size:16px;color:#555">(' + parte + ' + corrección ' + r.correccion + ')</span>');
     if (r.fueraHorario) lineas.push('Registrado fuera del horario habitual.');
+    if (r.grasa) {
+      var tg = 'Comida alta en grasa: segunda dosis de ' + r.grasa.u + ' U de RAPI a las ' + hhmm_(r.grasa.fin) + '.';
+      lineas.push(tg); filas.push('<span style="font-size:18px;color:#b4600a"><b>' + esc_(tg) + '</b></span>');
+    }
     if (r.comida) { lineas.push('Comió: ' + r.comida); filas.push('<span style="font-size:17px"><b>Comió:</b> ' + esc_(r.comida) + '</span>'); }
   } else if (r.tipo === 'hipo') {
     asunto = 'MIDOSIS · HIPO · ' + r.detalle + ' ' + r.hora + ' · ' + gl;
@@ -338,6 +384,11 @@ function json_(o) {
 // ===================== Ajustes compartidos (los publica el usuario principal) =====================
 function guardarConfig_(c) {
   if (!c || typeof c !== 'object') return { ok: false, error: 'config' };
+  // Versión 14: gana el cambio más nuevo (lo puede hacer el celular de Juane o el de Mamá/Papá)
+  var previa = leerConfig_();
+  var atPrev = (previa && typeof previa.at === 'number') ? previa.at : 0;
+  var at = (typeof c.at === 'number' && isFinite(c.at) && c.at > 0 && c.at < Date.now() + 864e5) ? Math.round(c.at) : 0;
+  if (atPrev && at < atPrev) return { ok: false, error: 'vieja', config: previa };
   var r10 = c.ratio10, low = c.low, nph = c.nph || {}, bands = c.bands;
   if (!entero_(r10) || r10 < 1 || r10 > 50) return { ok: false, error: 'config' };
   if (!entero_(low)) return { ok: false, error: 'config' };
@@ -349,7 +400,7 @@ function guardarConfig_(c) {
   }
   var limpio = { ratio10: r10, low: low, nph: { desayuno: nph.desayuno, dormir: nph.dormir },
                  bands: bands.map(function (b) { return { from: b.from, to: b.to, units: b.units }; }),
-                 version: String(c.version || '').slice(0, 10), at: new Date().toISOString() };
+                 version: String(c.version || '').slice(0, 10), at: at || Date.now(), por: String(c.por || '').replace(/[<>]/g, '').slice(0, 30) };
   PropertiesService.getScriptProperties().setProperty('CONFIG', JSON.stringify(limpio));
   return { ok: true };
 }
@@ -368,7 +419,7 @@ function hojaAvisos_() {
   var h = ss.getSheetByName(HOJA_AVISOS);
   if (!h) {
     h = ss.insertSheet(HOJA_AVISOS);
-    h.appendRow(['Celular', 'Token (no tocar)', 'Alta', 'Último aviso']);
+    h.appendRow(['Celular', 'Token (no tocar)', 'Alta', 'Último aviso', 'Rol']);
     h.setFrozenRows(1);
   }
   return h;
@@ -376,7 +427,7 @@ function hojaAvisos_() {
 
 function tokenValido_(t) { return typeof t === 'string' && t.length >= 20 && t.length <= 4096 && /^[A-Za-z0-9_:\-]+$/.test(t); }
 
-function suscribir_(token, nombre) {
+function suscribir_(token, nombre, rol) {
   if (!firebaseListo_()) return { ok: false, error: 'sin-firebase' };
   if (!tokenValido_(token)) return { ok: false, error: 'token' };
   nombre = String(nombre || 'Celular').replace(/[<>]/g, '').slice(0, 30) || 'Celular';
@@ -388,10 +439,10 @@ function suscribir_(token, nombre) {
     if (n >= 2) {
       var filas = h.getRange(2, 1, n - 1, 2).getValues();
       for (var i = 0; i < filas.length; i++) {
-        if (String(filas[i][1]) === token) { h.getRange(i + 2, 1).setValues([[nombre]]); return { ok: true, ya: true }; }
+        if (String(filas[i][1]) === token) { h.getRange(i + 2, 1).setValues([[nombre]]); h.getRange(i + 2, 5).setValue(rol || 'familia'); return { ok: true, ya: true }; }
       }
     }
-    h.appendRow([nombre, token, new Date(), '']);
+    h.appendRow([nombre, token, new Date(), '', rol || 'familia']);
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
@@ -457,10 +508,13 @@ function enviarFcm_(tokens, datos, urgente) {
   return { enviados: enviados, error: error };
 }
 
-function tokens_() {
+/** todos=true: también el celular de Juane (solo para la segunda dosis por grasa). Si no, solo la familia. */
+function tokens_(todos) {
   var h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_AVISOS);
   if (!h || h.getLastRow() < 2) return [];
-  return h.getRange(2, 2, h.getLastRow() - 1, 1).getValues().map(function (f) { return String(f[0]); }).filter(tokenValido_);
+  return h.getRange(2, 1, h.getLastRow() - 1, 5).getValues()
+    .filter(function (f) { return todos || String(f[4] || '') !== 'principal'; })
+    .map(function (f) { return String(f[1]); }).filter(tokenValido_);
 }
 
 function hhmm_(ms) {
@@ -482,8 +536,9 @@ function textoAviso_(r) {
     if (r.ch !== null) partes.push(r.ch + ' g CH');
     if (r.nph) partes.push('NPH ' + r.nph + ' U');
     partes.push('RAPI ' + r.rapi + ' U' + (r.rapi ? ' (' + (r.ch !== null ? 'CH ' : 'bolo ') + r.bolo + ' + corr. ' + r.correccion + ')' : ''));
+    if (r.grasa) partes.push('Alta en grasa: ' + r.grasa.u + ' U más a las ' + hhmm_(r.grasa.fin));
     if (r.comida) partes.push('Comió: ' + (r.comida.length > 90 ? r.comida.slice(0, 88) + '…' : r.comida));
-    return { titulo: (esHipo_(r) ? 'HIPO · ' : 'MIDOSIS · ') + r.momento + ' ' + r.hora, cuerpo: partes.join(' · ') };
+    return { titulo: (esHipo_(r) ? 'HIPO · ' : 'MIDOSIS · ') + r.momento + ' ' + r.hora, cuerpo: partes.filter(function (x) { return x; }).join(' · ') };
   }
   if (r.tipo === 'hipo') {
     var c = gl;
@@ -576,6 +631,134 @@ function aviso15_(p) {
 }
 
 
+// ===================== Comida alta en grasa: aviso de la segunda dosis (versión 14) =====================
+// Al registrar la primera dosis (70 %), queda pendiente el aviso de la segunda a las 2 horas.
+// Si antes llega el registro de la segunda dosis, el aviso se cancela.
+function grasaPend_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('GRASA_PEND') || '[]'); } catch (e) { return []; }
+}
+function guardarGrasaPend_(l) { PropertiesService.getScriptProperties().setProperty('GRASA_PEND', JSON.stringify(l.slice(-10))); }
+
+function seguirGrasa_(r) {
+  if (r.tipo !== 'dosis') return;
+  if (r.parte2) { guardarGrasaPend_(grasaPend_().filter(function (p) { return p.id !== r.de; })); return; }
+  if (!r.grasa) return;
+  var fin = r.grasa.fin;
+  if (fin < Date.now() - 60000 || fin > Date.now() + GRASA_MS_MAX) return;
+  var l = grasaPend_().filter(function (p) { return p.id !== r.id; });
+  l.push({ id: r.id, fin: fin, u: r.grasa.u, momento: r.momento, hora: r.hora });
+  guardarGrasaPend_(l);
+  if (firebaseListo_()) programarGrasa_(fin);
+}
+
+function programarGrasa_(fin) {
+  var ya = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'revisarGrasa'; });
+  if (ya) return;
+  ScriptApp.newTrigger('revisarGrasa').timeBased().after(Math.max(fin - Date.now(), 60000)).create();
+}
+
+/** Lo llama el temporizador. No cambiarle el nombre. */
+function revisarGrasa() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'revisarGrasa') ScriptApp.deleteTrigger(t); });
+  var ahora = Date.now(), quedan = [];
+  grasaPend_().forEach(function (p) {
+    if (p.fin <= ahora + 30000) avisoGrasa_(p); else quedan.push(p);
+  });
+  guardarGrasaPend_(quedan);
+  if (quedan.length && firebaseListo_()) programarGrasa_(Math.min.apply(null, quedan.map(function (p) { return p.fin; })));
+}
+
+function avisoGrasa_(p) {
+  if (!firebaseListo_()) return 0;
+  return enviarFcm_(tokens_(true), {
+    titulo: 'MIDOSIS · Segunda dosis de RAPI', cuerpo: p.momento + ' de las ' + p.hora + ' (alta en grasa): ahora van ' + p.u + ' U de RAPI.',
+    tipo: 'grasa2', hipo: '0', tag: 'midosis-grasa-' + p.id, id: p.id, fin: String(p.fin), u: String(p.u) }, true).enviados;
+}
+
+
+// ===================== Corregir o anular un registro (versión 14: Juane, Mamá y Papá) =====================
+// datos: { id, cambios: {hora, glicemia, tendencia, ch, nph, bolo, correccion, rapi, detalle, comida}, anular: true/false, por }
+function editar_(d) {
+  var id = String(d.id || '');
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) return { ok: false, error: 'id' };
+  var por = String(d.por || '').replace(/[<>]/g, '').trim().slice(0, 30);
+  if (!por) return { ok: false, error: 'usuario' };
+  var cambios = (d.cambios && typeof d.cambios === 'object') ? d.cambios : {};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var r, antes, textos = [];
+  try {
+    var hoja = hojaRegistro_();
+    var n = hoja.getLastRow();
+    if (n < 2) return { ok: false, error: 'no-existe' };
+    var ids = hoja.getRange(2, 1, n - 1, 1).getValues();
+    var fila = -1;
+    for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === id) { fila = i + 2; break; }
+    if (fila < 0) return { ok: false, error: 'no-existe' };
+    var f = hoja.getRange(fila, 1, 1, COLUMNAS.length).getDisplayValues()[0];
+    antes = filaObj_(f);
+    if (antes.tipo === 'ajuste') return { ok: false, error: 'tipo' };
+    r = JSON.parse(JSON.stringify(antes));
+    var campos = ['hora', 'glicemia', 'tendencia', 'ch', 'nph', 'bolo', 'correccion', 'rapi', 'detalle', 'comida'];
+    campos.forEach(function (k) { if (cambios.hasOwnProperty(k)) r[k] = cambios[k]; });
+    if (r.tipo === 'dosis' && /2ª dosis/.test(r.momento) && r.glicemia === null) { r.parte2 = true; r.de = 'md-parte-uno'; }
+    r.foto = antes.foto; r.fotoPend = false;
+    var err = validar_(r);
+    if (err) return { ok: false, error: err };
+    var nombres = { hora: 'hora', glicemia: 'glicemia', tendencia: 'tendencia', ch: 'CH', nph: 'NPH', bolo: 'RAPI por CH', correccion: 'corrección', rapi: 'RAPI total', detalle: 'detalle', comida: 'comida' };
+    campos.forEach(function (k) {
+      var a = antes[k], b = r[k];
+      if (k === 'tendencia') { a = TENDENCIAS[a] || '—'; b = TENDENCIAS[b] || '—'; }
+      if (String(a === null ? '—' : a) !== String(b === null ? '—' : b)) textos.push(nombres[k] + ' ' + (a === null || a === '' ? '—' : a) + ' → ' + (b === null || b === '' ? '—' : b));
+    });
+    var anular = d.anular === true, reactivar = d.anular === false && antes.anulado;
+    if (anular && !antes.anulado) textos.push('ANULADO');
+    if (reactivar) textos.push('vuelve a valer');
+    if (!textos.length) return { ok: true, igual: true, registro: antes };
+    var tz = Session.getScriptTimeZone();
+    var nota = Utilities.formatDate(new Date(), tz, 'yyyyMMdd HH:mm') + ' ' + por + ': ' + textos.join(', ');
+    var previas = String(f[COL_CORR - 1] || '');
+    var todas = (previas ? previas + '\n' : '') + nota;
+    if (todas.length > 2000) todas = todas.slice(todas.length - 2000);
+    hoja.getRange(fila, 3).setNumberFormat('@').setValue(r.hora);
+    hoja.getRange(fila, 5, 1, 5).setValues([[r.glicemia === null ? '' : r.glicemia, r.nph, r.bolo, r.correccion, r.rapi]]);
+    hoja.getRange(fila, 13, 1, 2).setValues([[TENDENCIAS[r.tendencia] || '', r.detalle]]);
+    hoja.getRange(fila, 16, 1, 2).setValues([[r.ch === null ? '' : r.ch, r.comida]]);
+    hoja.getRange(fila, COL_CORR).setValue(todas);
+    var anulado = anular || (antes.anulado && !reactivar);
+    hoja.getRange(fila, COL_ANUL).setValue(anulado ? 'SI' : '');
+    var rango = hoja.getRange(fila, 1, 1, COLUMNAS.length);
+    if (anulado) rango.setFontLine('line-through').setFontColor('#888888');
+    else {
+      rango.setFontLine('none');
+      if (esHipo_(r)) rango.setBackground(ROJO_FONDO).setFontColor(ROJO_LETRA).setFontWeight('bold');
+      else rango.setBackground(null).setFontColor(null).setFontWeight('normal');
+    }
+    r = filaObj_(hoja.getRange(fila, 1, 1, COLUMNAS.length).getDisplayValues()[0]);
+  } finally {
+    lock.releaseLock();
+  }
+  try { avisarCorreccion_(antes, r, por, textos); } catch (e2) { }
+  return { ok: true, registro: r };
+}
+
+function avisarCorreccion_(antes, r, por, textos) {
+  var titulo = 'MIDOSIS · Corrección · ' + antes.momento + ' ' + antes.fecha.slice(8, 10) + '/' + antes.fecha.slice(5, 7) + ' ' + antes.hora;
+  var cuerpo = 'Por ' + por + ': ' + textos.join(', ');
+  var mails = destinatarios_();
+  mails.forEach(function (m) {
+    try {
+      MailApp.sendEmail({ to: m, subject: titulo, name: 'MIDOSIS', body: cuerpo + '\n\nAviso automático de MIDOSIS.',
+        htmlBody: '<div style="font-family:Arial,sans-serif;font-size:17px;line-height:1.5"><h2 style="margin:0 0 8px">Corrección de un registro</h2>' +
+          '<p><b>' + esc_(antes.momento) + '</b> · ' + esc_(antes.fecha) + ' ' + esc_(antes.hora) + '</p><p><b>Lo corrigió:</b> ' + esc_(por) + '</p>' +
+          textos.map(function (t) { return '<p style="margin:0 0 4px">' + esc_(t) + '</p>'; }).join('') +
+          '<p style="color:#777;font-size:13px;margin-top:18px">Aviso automático de MIDOSIS.</p></div>' });
+    } catch (e) { }
+  });
+  if (firebaseListo_()) enviarFcm_(tokens_(), { titulo: titulo, cuerpo: cuerpo, tipo: 'correccion', hipo: '0', tag: 'midosis-corr-' + antes.id, id: antes.id }, false);
+}
+
+
 // ===================== Tabla de alimentos (hoja "COMIDAS") =====================
 // La carga el usuario principal desde MIDOSIS o cualquiera a mano en la hoja. Una fila por alimento:
 //   Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g) | Grupo | Fuente
@@ -644,7 +827,7 @@ function leerAlimentos_() {
   var h = hojaAlimentos_();
   var n = h.getLastRow();
   if (n < 2) return { alimentos: [], invalidas: [] };
-  var filas = h.getRange(2, 1, n - 1, 7).getValues();
+  var filas = h.getRange(2, 1, n - 1, 9).getValues();
   var out = [], inval = [], faltaId = [], vistos = {};
   for (var i = 0; i < filas.length; i++) {
     var f = filas[i];
@@ -657,8 +840,14 @@ function leerAlimentos_() {
     if (!idAlimValido_(id) || vistos[id]) { id = 'al-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12); faltaId.push([i + 2, id]); }
     vistos[id] = true;
     out.push({ id: id, n: nombre, t: t, b: Math.round(b * 10) / 10, c: Math.round(c * 10) / 10,
-               g: txtAlim_(f[5], 40), f: txtAlim_(f[6], 120) });
+               g: txtAlim_(f[5], 40), f: txtAlim_(f[6], 120),
+               m: (f[7] instanceof Date) ? f[7].getTime() : 0 }); // cuándo la cambió MIDOSIS (versión 14)
   }
+  // Versión 14: cada alimento con foto lleva la versión de su foto (la miniatura se pide aparte, solo si cambió)
+  try {
+    var fv = versionesFotosAlim_();
+    out.forEach(function (it) { if (fv[it.id]) it.fv = fv[it.id]; });
+  } catch (e) { }
   if (faltaId.length) {
     var lock = LockService.getScriptLock();
     if (lock.tryLock(10000)) {
@@ -784,4 +973,113 @@ function fotoBlob_(url) {
   var m = /\/d\/([A-Za-z0-9_-]+)/.exec(String(url)) || /[?&]id=([A-Za-z0-9_-]+)/.exec(String(url));
   if (!m) return null;
   return DriveApp.getFileById(m[1]).getBlob().setName('plato.jpg');
+}
+
+
+// ===================== Fotos de los alimentos (versión 14, hoja "COMIDAS fotos") =====================
+// Una miniatura por alimento (JPEG chico en texto). Las sube cualquiera desde COMIDAS; las iniciales de la guía Roche
+// se cargan con cargarFotosComidas() desde el archivo MIDOSIS-fotos-comidas-v14.json subido a la carpeta de fotos.
+function hojaFotosAlim_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var h = ss.getSheetByName(HOJA_FOTOS_ALIM);
+  if (!h) {
+    h = ss.insertSheet(HOJA_FOTOS_ALIM);
+    h.getRange(1, 1, 1, COL_FOTOS_ALIM.length).setValues([COL_FOTOS_ALIM]).setFontWeight('bold');
+    h.setFrozenRows(1);
+    h.getRange(1, 1).setNote('Fotos de la tabla COMIDAS. Las maneja MIDOSIS: no hace falta tocar esta hoja.');
+  }
+  return h;
+}
+
+function miniValida_(data) {
+  data = String(data || '');
+  if (data.length < 200 || data.length > 48000 || !/^[A-Za-z0-9+\/=]+$/.test(data)) return false;
+  try { var b = Utilities.base64Decode(data); return b.length > 100 && (b[0] & 255) === 0xFF && (b[1] & 255) === 0xD8; } catch (e) { return false; }
+}
+
+function versionesFotosAlim_() {
+  var h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_FOTOS_ALIM);
+  var out = {};
+  if (!h || h.getLastRow() < 2) return out;
+  h.getRange(2, 1, h.getLastRow() - 1, 2).getValues().forEach(function (f) { if (f[0] && f[1]) out[String(f[0])] = String(f[1]); });
+  return out;
+}
+
+/** Guarda muchas fotos de una vez: lista de {id, data, por}. Pisa las anteriores si pisar=true. */
+function ponerFotosAlim_(lista, pisar) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  var hechas = {};
+  try {
+    var h = hojaFotosAlim_();
+    var n = h.getLastRow();
+    var pos = {};
+    if (n >= 2) h.getRange(2, 1, n - 1, 1).getValues().forEach(function (f, i) { pos[String(f[0])] = i + 2; });
+    var nuevas = [];
+    lista.forEach(function (x, k) {
+      if (pos.hasOwnProperty(x.id) && !pisar) return;
+      var v = Date.now().toString(36) + k.toString(36);
+      var fila = [x.id, v, x.data, String(x.por || '').replace(/[<>]/g, '').slice(0, 30), new Date()];
+      if (pos.hasOwnProperty(x.id)) h.getRange(pos[x.id], 1, 1, COL_FOTOS_ALIM.length).setValues([fila]);
+      else { pos[x.id] = -1; nuevas.push(fila); }
+      hechas[x.id] = v;
+    });
+    if (nuevas.length) h.getRange(h.getLastRow() + 1, 1, nuevas.length, COL_FOTOS_ALIM.length).setValues(nuevas);
+  } finally { lock.releaseLock(); }
+  return hechas;
+}
+
+function guardarFotoAlim_(d) {
+  var id = String(d.id || '');
+  if (!idAlimValido_(id)) return { ok: false, error: 'alimento' };
+  if (d.borrar === true) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var h = hojaFotosAlim_(), n = h.getLastRow();
+      if (n >= 2) {
+        var ids = h.getRange(2, 1, n - 1, 1).getValues();
+        for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === id) h.deleteRow(i + 2);
+      }
+    } finally { lock.releaseLock(); }
+    return { ok: true, id: id, fv: '' };
+  }
+  var data = String(d.data || '');
+  if (!miniValida_(data)) return { ok: false, error: 'foto-formato' };
+  var v = ponerFotosAlim_([{ id: id, data: data, por: d.por }], true);
+  return { ok: true, id: id, fv: v[id] };
+}
+
+function fotosAlim_(ids) {
+  ids = (ids || []).map(function (x) { return String(x).trim(); }).filter(idAlimValido_).slice(0, 40);
+  var h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_FOTOS_ALIM);
+  var out = {};
+  if (!h || h.getLastRow() < 2 || !ids.length) return { ok: true, fotos: out };
+  var quiero = {};
+  ids.forEach(function (x) { quiero[x] = true; });
+  h.getRange(2, 1, h.getLastRow() - 1, 3).getValues().forEach(function (f) {
+    var id = String(f[0]);
+    if (quiero[id] && f[1] && f[2]) out[id] = { v: String(f[1]), d: String(f[2]) };
+  });
+  return { ok: true, fotos: out };
+}
+
+/** Ejecutar una vez (también lo hace "configurar"): carga las fotos de la guía Roche sin pisar las que ya cargaron ustedes. */
+function cargarFotosComidas() {
+  var archivo = null;
+  try {
+    var it = carpetaFotos_().getFilesByName(ARCHIVO_FOTOS_INICIALES);
+    if (it.hasNext()) archivo = it.next();
+  } catch (e) { }
+  if (!archivo) {
+    var padres = DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getParents();
+    if (padres.hasNext()) { var it2 = padres.next().getFilesByName(ARCHIVO_FOTOS_INICIALES); if (it2.hasNext()) archivo = it2.next(); }
+  }
+  if (!archivo) return 0;
+  var j = JSON.parse(archivo.getBlob().getDataAsString());
+  if (!j || j.midosis !== 'fotos-comidas' || !j.fotos) throw new Error('El archivo ' + ARCHIVO_FOTOS_INICIALES + ' no es el de MIDOSIS.');
+  var lista = [];
+  Object.keys(j.fotos).forEach(function (id) { if (idAlimValido_(id) && miniValida_(j.fotos[id])) lista.push({ id: id, data: j.fotos[id], por: 'Guía Roche' }); });
+  var hechas = ponerFotosAlim_(lista, false);
+  return Object.keys(hechas).length;
 }

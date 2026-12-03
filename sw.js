@@ -1,5 +1,5 @@
 /* MIDOSIS: service worker. Guarda la app para que abra sin internet y muestra los avisos de la familia. */
-const VERSION = 'midosis-v13';
+const VERSION = 'midosis-v14';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -38,25 +38,31 @@ self.addEventListener('fetch', (e) => {
   // Datos (cualquier pedido con parámetros, como la planilla) nunca salen de la caché
   if (url.search) return;
 
-  // Páginas: primero red (para recibir actualizaciones), si no hay internet usa lo guardado
+  // Páginas: primero red (para recibir actualizaciones), si no hay internet usa lo guardado.
+  // v14: solo la app (index.html) se guarda como app; cualquier otra página se guarda con su propio nombre.
   if (req.mode === 'navigate') {
+    const esApp = /\/(index\.html)?$/.test(url.pathname);
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copia = res.clone();
-          caches.open(VERSION).then((c) => c.put('./index.html', copia));
+          if (res.ok) {
+            const copia = res.clone();
+            caches.open(VERSION).then((c) => c.put(esApp ? './index.html' : req, copia));
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => (esApp ? caches.match('./index.html') : caches.match(req).then((h) => h || caches.match('./index.html'))))
     );
     return;
   }
 
-  // Resto (íconos, tipografías): primero lo guardado
+  // Resto (íconos, tipografías, lector de Excel): primero lo guardado
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copia = res.clone();
-      caches.open(VERSION).then((c) => c.put(req, copia));
+      if (res.ok) {
+        const copia = res.clone();
+        caches.open(VERSION).then((c) => c.put(req, copia));
+      }
       return res;
     }))
   );
@@ -68,6 +74,7 @@ function armarAviso(raw) {
   let d = {};
   if (raw && typeof raw === 'object') d = (raw.data && typeof raw.data === 'object') ? raw.data : (raw.notification || raw);
   const hipo = d.hipo === '1' || d.tipo === 'hipo' || d.tipo === 'hipo15';
+  const urgente = hipo || d.tipo === 'grasa2'; // v14: segunda dosis por comida alta en grasa
   return {
     titulo: String(d.titulo || d.title || 'MIDOSIS'),
     opciones: {
@@ -76,8 +83,8 @@ function armarAviso(raw) {
       badge: 'icons/favicon-32.png',
       tag: String(d.tag || 'midosis'),
       renotify: true,
-      requireInteraction: hipo,
-      vibrate: hipo ? [900, 250, 900, 250, 900, 250, 1500] : [300, 120, 300],
+      requireInteraction: urgente,
+      vibrate: urgente ? [900, 250, 900, 250, 900, 250, 1500] : [300, 120, 300],
       timestamp: Date.now(),
       data: { url: './', d: d }
     },

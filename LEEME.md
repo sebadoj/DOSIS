@@ -22,10 +22,20 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v10'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v14'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 14 (20261202)
+- **Menú** DOSIS · REGISTRO · COMIDAS · DATOS · SISTEMA (SISTEMA es lo que antes estaba en el engranaje).
+- **Corrección de hiperglicemia** (en DOSIS → Otros registros, reemplaza a "Fuera de hora"): calcula solo la RAPI por glicemia según la escala y pide la tendencia. Si pasaron menos de 2 horas desde la última RAPI muestra el aviso con la cuenta regresiva y no deja calcular hasta que se cumplen.
+- **Tendencia:** en cada cálculo de RAPI, flecha para arriba → cartel **EVALUAR sumar una unidad por tendencia en alza**; flecha para abajo → **CONSIDERAR una unidad menos por tendencia a la baja**. El número de la dosis no cambia.
+- **Alta en grasa** (en las 4 comidas): 70 % de la RAPI ahora, redondeado siempre para abajo, y el resto a las 2 horas, con cuenta regresiva, alarma y registro de la segunda dosis.
+- **REGISTRO:** las dosis del día, con flechas y calendario para ver días anteriores; cada registro se puede corregir o anular (también desde los celulares de Mamá y Papá). Los registros del sistema (cambios de dosis y de alimentos) quedan en SISTEMA → Historial de cambios.
+- **COMIDAS:** botón **Agregar alimento** debajo de la lista, sin contraseña, con foto; se guarda al tocar "Agregar a la lista". La foto también se puede cambiar en un alimento que ya está. Cambiar valores o quitar uno existente sigue pidiendo la contraseña. 102 alimentos con la foto de la guía Roche.
+- **DATOS:** el comparador de insulina teórica vs. glucemia del sensor, adentro de MIDOSIS: se importa el archivo del sensor (FreeStyle Libre / LibreView, Sibionics, Dexcom) y los registros de MIDOSIS (hasta 90 días) se suman solos.
+- `vendor/xlsx.full.min.js`: lector de Excel para DATOS (SheetJS, licencia Apache 2.0), incluido para que funcione sin depender de otros sitios.
 
 ## Novedades de la versión 10
 - **Conteo de carbohidratos:** en Desayuno, Almuerzo, Merienda y Cena se cargan los gramos de carbohidratos. RAPI = gramos × relación ÷ 15 (por ahora **1 U cada 15 g**), **siempre redondeado para abajo**, + corrección. La NPH sigue igual.

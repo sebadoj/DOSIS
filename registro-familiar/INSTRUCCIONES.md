@@ -1,4 +1,4 @@
-# MIDOSIS · Configurar el registro familiar
+# MIDOSIS · Configurar el registro familiar (versión 14)
 
 Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
@@ -114,6 +114,20 @@ Grupo y Fuente son opcionales.
 **Armar la comida.** En Desayuno, Almuerzo, Merienda, Cena y Colación: **+ Agregar alimento** → elegir de la tabla → escribir los gramos o unidades. MIDOSIS suma los carbohidratos (redondeado para abajo) y llena **Carbohidratos de la comida**; ese número se puede cambiar a mano antes de OK. Lo que comió queda en la columna **Comida** del registro, en el mail y en el aviso.
 
 **Foto del plato.** **Sacar foto** o **Foto de la galería** en la misma pantalla. La foto se achica en el celular y se guarda en Drive: en la carpeta compartida cuyo link pegues en `CARPETA_FOTOS_LINK` (arriba de todo en el script), o, si lo dejás vacío, en la carpeta **MIDOSIS fotos** que el script crea al lado de la planilla. La dirección queda en la columna **Foto**, el mail la muestra y la familia la abre con **Ver foto del plato** (con una cuenta de Google que tenga acceso a la carpeta compartida). Sin internet, la foto queda en el celular y sube sola después; el registro de la dosis no espera a la foto.
+
+## Actualizar a la versión 14 (si ya tenías el script instalado)
+1. Abrí la planilla → **Extensiones → Apps Script**.
+2. Copiá a un costado **tus dos claves**, **los tres datos de Firebase** (`FIREBASE_WEB`, `FIREBASE_VAPID`, `FIREBASE_CUENTA`) y el link de **`CARPETA_FOTOS_LINK`**.
+3. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a poner esos datos.
+4. **Fotos de los alimentos (guía Roche):** antes del paso 5, subí el archivo `MIDOSIS-fotos-comidas-v14.json` a la carpeta de las fotos (la de `CARPETA_FOTOS_LINK`, o *MIDOSIS fotos* al lado de la planilla). No lo cambies de nombre.
+5. Arriba elegí la función **configurar** → **Ejecutar**. Crea la hoja **COMIDAS fotos**, suma las columnas **Correcciones** y **Anulado** en Registro y **Rol** en Avisos, y carga las 102 fotos (sin pisar fotos que ya hayan sacado ustedes). Si subiste el archivo después, ejecutá **cargarFotosComidas**.
+6. **Implementar → Administrar implementaciones → lápiz → Versión: Nueva versión → Implementar.** La dirección /exec no cambia.
+
+Qué cambia con la versión 14:
+- **La familia (clave de lectura) ahora puede** corregir o anular registros, cambiar las dosis fijas (con la contraseña de Mamá/Papá en MIDOSIS) y agregar alimentos y fotos. No puede registrar dosis nuevas: eso sigue siendo del celular de Juane.
+- Cada corrección queda en la columna **Correcciones** (fecha, quién y qué cambió) y llega por mail y aviso. Un registro anulado queda tachado con **Anulado = SI** (no se borra).
+- **Dosis fijas:** gana el cambio más nuevo, venga del celular de Juane o del de Mamá/Papá, y llega a todos.
+- **Comida alta en grasa:** a las 2 horas de la primera dosis llega el aviso **Segunda dosis de RAPI** a todos los celulares con avisos activados, también al de Juane (en SISTEMA → Avisos en este celular). Si la segunda dosis se registra o se cancela antes, el aviso no sale.
 
 ## Actualizar a la versión 13 (si ya tenías el script instalado)
 Igual que para la versión 12 (abajo): pegá el `Codigo.gs` nuevo conservando **tus dos claves**, **los tres datos de Firebase** y **`CARPETA_FOTOS_LINK`**, ejecutá **configurar** y publicá **Nueva versión**. La hoja **Alimentos** pasa a llamarse **COMIDAS** y suma las columnas Grupo y Fuente sola. Si venís de la versión 11, hacé también el permiso de Drive del paso 4 de abajo.
