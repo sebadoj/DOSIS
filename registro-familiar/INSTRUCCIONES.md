@@ -1,4 +1,4 @@
-# MIDOSIS · Configurar el registro familiar (versión 14)
+# MIDOSIS · Configurar el registro familiar (versión 17)
 
 Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
@@ -114,6 +114,54 @@ Grupo y Fuente son opcionales.
 **Armar la comida.** En Desayuno, Almuerzo, Merienda, Cena y Colación: **+ Agregar alimento** → elegir de la tabla → escribir los gramos o unidades. MIDOSIS suma los carbohidratos (redondeado para abajo) y llena **Carbohidratos de la comida**; ese número se puede cambiar a mano antes de OK. Lo que comió queda en la columna **Comida** del registro, en el mail y en el aviso.
 
 **Foto del plato.** **Sacar foto** o **Foto de la galería** en la misma pantalla. La foto se achica en el celular y se guarda en Drive: en la carpeta compartida cuyo link pegues en `CARPETA_FOTOS_LINK` (arriba de todo en el script), o, si lo dejás vacío, en la carpeta **MIDOSIS fotos** que el script crea al lado de la planilla. La dirección queda en la columna **Foto**, el mail la muestra y la familia la abre con **Ver foto del plato** (con una cuenta de Google que tenga acceso a la carpeta compartida). Sin internet, la foto queda en el celular y sube sola después; el registro de la dosis no espera a la foto.
+
+## 9. Asistente por texto y voz (versión 17)
+En DOSIS aparece **DECIR O ESCRIBIR** (solo en el celular de Juane). Juane dice o escribe lo que quiere registrar
+("almuerzo, 140 g de arroz y una manzana, tengo 180 estable"); el script se lo pasa a la API de Claude, que solo
+**entiende** y devuelve los datos. Si algo genera duda, **pregunta**. MIDOSIS completa la pantalla de siempre y
+**calcula con sus reglas**; nada se registra sin confirmar. La IA nunca ve los gramos de carbohidratos ni calcula dosis.
+
+Entiende: comidas (desayuno, almuerzo, merienda, cena, con alimentos de COMIDAS y **menús**), colación,
+corrección de hiperglicemia, lectura capilar, HIPO, NPH de la noche, segunda dosis por grasa y las unidades de RAPI
+que diga Juane (si no coinciden con la regla, el resultado muestra las dos y manda la regla). Usa siempre la tabla
+COMIDAS y los MENUS **como están en la planilla en ese momento**: lo que agregue cualquiera entra solo.
+
+### Poner la clave de la API (una vez)
+1. Crear la clave en la Consola de Claude (ver la guía en `EMPEZAR-ACA.md`).
+2. Apps Script → **⚙ Configuración del proyecto** (rueda a la izquierda) → abajo, **Propiedades del script** →
+   **Agregar propiedad del script** → Propiedad: `ANTHROPIC_API_KEY` · Valor: la clave (`sk-ant-...`) → **Guardar**.
+   **No** la pegues en el código: el código va al repo público.
+3. En el editor, elegí la función **probarBot** → **Ejecutar**. Tiene que decir `anda` y mostrar lo que entendió.
+   La primera vez pide permiso para "conectarse a un servicio externo": aceptalo.
+
+### Costos y topes
+- Cada pedido cuesta menos de una décima de centavo de dólar (modelo `claude-haiku-5-5`); un mes normal, centavos.
+- Tope en el script: **150 pedidos por día** (`BOT_MAX_DIA`). Tope de plata: el límite mensual de la Consola (US$ 5).
+- Hoja **BOT**: cada pedido con lo que dijo Juane, lo que entendió, la pregunta, tokens y costo aproximado. Se puede borrar.
+
+## Actualizar a la versión 17 (si ya tenías el script instalado)
+1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a ponerlos.
+2. Ejecutá **configurar** (crea la hoja BOT; si venís de la 15, también lo de la 16).
+3. Poné la clave de la API en Propiedades del script (sección 9) y ejecutá **probarBot**.
+4. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.**
+
+## Actualizar a la versión 16 (si ya tenías el script instalado)
+Igual que siempre: copiá a un costado tus claves, los tres datos de Firebase, `CARPETA_FOTOS_LINK` y `CARPETA_SENSOR_LINK`, pegá el `Codigo.gs` nuevo, volvé a ponerlos, ejecutá **configurar** y publicá **Nueva versión** (Implementar → Gestionar implementaciones → lápiz → Versión: Nueva versión). Si venías de la versión 14, hacé también el paso de la 15 (abajo).
+
+Qué cambia con la versión 16:
+- **configurar** agrega dos columnas a la hoja COMIDAS (**Grasas (g)** y **Fibra (g)**) y crea la hoja **MENUS**. No toques las columnas *ID* ni *Detalle* de MENUS: la app las usa para armar el menú.
+- El registro acepta el tipo **Lectura capilar** (mail y aviso como cualquier otro registro).
+- Juane y la familia pueden crear, cambiar y borrar menús, igual que los alimentos.
+- Con el script viejo la app sigue andando: los menús quedan solo en el celular donde se crearon hasta que actualices.
+
+## Actualizar a la versión 15 (si ya tenías el script instalado)
+Igual que la versión 14 (abajo): copiá a un costado tus claves, los tres datos de Firebase y `CARPETA_FOTOS_LINK`, pegá el `Codigo.gs` nuevo, volvé a ponerlos, ejecutá **configurar** y publicá **Nueva versión**. Si todavía no habías hecho la versión 14, hacé también su paso 4 (archivo de fotos).
+
+Nuevo en la versión 15: **datos del sensor desde Drive.** Arriba del script está:
+```
+var CARPETA_SENSOR_LINK = '';
+```
+Pegá entre las comillas el link de la carpeta de Drive donde guardan los archivos que exporta el sensor (en Drive: clic derecho en la carpeta **DATOS_GLUCOSA** → Compartir → Copiar vínculo). MIDOSIS → DATOS usa siempre **el archivo más nuevo** de esa carpeta (CSV de LibreView/FreeStyle, Excel de Sibionics, Dexcom, o una Planilla de Google). Si en la carpeta hay un diario de Sibionics (nombre con "Logdata"), también se suma el más nuevo. Al ejecutar **configurar** puede pedir de nuevo permisos (para leer esa carpeta): aceptá.
 
 ## Actualizar a la versión 14 (si ya tenías el script instalado)
 1. Abrí la planilla → **Extensiones → Apps Script**.

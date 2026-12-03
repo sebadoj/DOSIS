@@ -1,5 +1,5 @@
 /* MIDOSIS: service worker. Guarda la app para que abra sin internet y muestra los avisos de la familia. */
-const VERSION = 'midosis-v14';
+const VERSION = 'midosis-v17';
 const ARCHIVOS = [
   './',
   './index.html',

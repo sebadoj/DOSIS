@@ -22,10 +22,33 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v14'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v17'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 17 (20261203)
+- **Asistente por texto y voz**: en DOSIS, **DECIR O ESCRIBIR**. Juane habla (micrófono de Chrome en Android) o escribe lo que quiere registrar.
+  El asistente entiende comidas (con alimentos de COMIDAS y menús), colaciones, correcciones, lecturas capilares, HIPO, NPH de la noche,
+  segunda dosis por grasa y las unidades de RAPI que diga. **Si algo genera duda, pregunta** (si se habló, la pregunta también se escucha).
+- Muestra **lo que entendió** (glicemia grande, alimentos con sus g de CH y total) y recién ahí sigue a la pantalla de siempre, que **calcula con
+  las reglas de MIDOSIS**. Comidas y correcciones pasan por el cartel de tendencia y el resultado con "Ya me inyecté"; colación y lectura se
+  registran al confirmar la tarjeta; HIPO arranca el protocolo. "Cargar a mano" abre la pantalla completa sin seguir sola.
+- Si Juane dice unas unidades de RAPI distintas a las de la regla, el resultado muestra las dos y se registra lo que calcula MIDOSIS.
+- Alimento que no está en la tabla: pregunta los g de CH de la porción y lo guarda en COMIDAS (como "Otro alimento").
+- Necesita internet y la clave de la API en la planilla (ver `registro-familiar/INSTRUCCIONES.md`, sección 9). Sin eso, todo sigue igual a mano.
+
+## Novedades de la versión 16 (20261202)
+- **Lectura capilar:** en *Otros registros* hay **Lectura capilar** para anotar una medición suelta (con tendencia). Si es **menor a 70 mg/dL**, arranca directo el protocolo de **HIPO** con ese valor (primera ingesta y cuenta de 15 minutos, con aviso a la familia). Si no, queda en el registro y en la planilla como *Lectura capilar*.
+- **Grasas y fibra:** cada alimento tiene ahora grasas y fibra (opcionales) además de los carbohidratos. Los 141 alimentos de la tabla inicial ya vienen cargados (valores aproximados de USDA FoodData Central y tablas argentinas: conviene confirmarlos con la nutricionista). El plato muestra el total de grasas y fibra debajo de los carbohidratos. **No cambian el cálculo de la dosis**, que sigue siendo solo por carbohidratos; la alta en grasa se sigue marcando a mano.
+- **Otro alimento:** lo que se carga como *Otro alimento* (nombre + g de CH de una porción) queda guardado en la tabla COMIDAS como "1 porción" y se sincroniza con todos. Si ya había uno con el mismo nombre, se usa ese.
+- **Menús:** un menú es un grupo de alimentos con sus cantidades. Se crea de dos formas: al armar una comida con 2 o más alimentos de la tabla aparece **Guardar como menú**, o en COMIDAS → **Crear menú**. Al buscar un alimento aparecen primero los menús que lo contienen (buscar "ensalada" muestra la ensalada y todos los menús con ensalada); elegir un menú agrega todos sus alimentos con las cantidades, que se pueden cambiar. En COMIDAS se abren para cambiarlos o eliminarlos. Se guardan en la hoja **MENUS** y los ve toda la familia.
+
+## Novedades de la versión 15 (20261202)
+- **COMIDAS:** el botón **Agregar alimento** está antes de la lista.
+- **Alta en grasa:** el 70 % se redondea **hacia arriba** (4 U → 3 ahora y 1 a las 2 h; 5 → 4 + 1; 10 → 7 + 3). Con 3 U o menos el 70 % redondeado es todo y no queda segunda dosis.
+- **Tendencia:** antes del cálculo aparece un cartel. Flecha para arriba: **ACEPTAR** suma 1 U de RAPI; flecha para abajo: **ACEPTAR** resta 1 U (si hay RAPI). Se puede elegir no cambiarla. Vale para las comidas, la corrección y la segunda dosis por grasa, y queda anotado en el registro. Con alta en grasa, primero se ajusta por tendencia y después se separa el 70 %.
+- **DATOS:** el archivo del sensor se lee solo, siempre el más nuevo de la carpeta **DATOS_GLUCOSA** de Drive (con el script de la planilla v15). Se sacó el asistente (horarios, unidades, ingestas y datos de ejemplo): las dosis, capilares, comidas e hipos salen del registro de MIDOSIS. Quedan las curvas de las insulinas y el rango.
 
 ## Novedades de la versión 14 (20261202)
 - **Menú** DOSIS · REGISTRO · COMIDAS · DATOS · SISTEMA (SISTEMA es lo que antes estaba en el engranaje).
