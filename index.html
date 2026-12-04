@@ -666,6 +666,20 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
 .hist-row .tag.anu{background:var(--muted);color:#fff}
 .hist-row .tag.cor{background:var(--accent-soft);color:var(--accent)}
 .hist-row .cx{grid-column:2 / 4;font:500 12px var(--font-body);color:var(--muted);white-space:pre-line}
+/* v19 · REGISTRO compacto: lo básico a la vista; desde "Comió" (con la foto) se ve al tocar la fila */
+.hist-row.con-th{grid-template-columns:54px 1fr auto 56px}
+.hist-row .th{grid-column:4;grid-row:1 / 3;width:56px;height:56px;border-radius:14px;object-fit:cover;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);align-self:center}
+.hist-row .th .ico{width:22px;height:22px;opacity:.5}
+.hist-row.abre{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s var(--ease)}
+.hist-row.abre:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.hist-row .chev{grid-column:1;grid-row:2;justify-self:start;align-self:start;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.hist-row .chev .ico{width:16px;height:16px;transform:rotate(90deg);transition:transform .3s var(--ease)}
+.hist-row.abierto .chev .ico{transform:rotate(-90deg)}
+.hist-row .hx{grid-column:2 / -1;display:none;flex-direction:column;gap:8px;padding-top:6px}
+.hist-row.abierto .hx{display:flex;animation:rise .35s var(--ease) backwards}
+.hist-row .hx .dc,.hist-row .hx .cx,.hist-row .hx .ft,.hist-row .hx .ed{grid-column:auto}
+.hist-row .hx .ft{flex-direction:column;align-items:flex-start;gap:6px}
+.hist-row .hx .ft img{width:100%;height:auto;max-height:280px;border-radius:16px}
 .ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ed-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
 .ed-grid label.full{grid-column:1 / 3}
@@ -1655,7 +1669,7 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '18';
+  var APP_VERSION = '19';
   var APP_DATE = '20261204';
   var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
   var V3KEY = 'mi2sis-ajustes-v3';
@@ -4765,10 +4779,13 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     else if(tipo === 'lectura') dd.textContent = 'Lectura capilar';
     else dd.textContent = String(r.detalle || '') + (tipo === 'colacion' && hasCh ? ' · ' + r.ch + ' g CH' : '');
     row.appendChild(hh); row.appendChild(mm); row.appendChild(gl); row.appendChild(dd);
-    if(tipo === 'dosis' && r.detalle){ var dg = document.createElement('span'); dg.className = 'dc'; dg.textContent = r.detalle; row.appendChild(dg); }
-    if(r.comida && r.comida !== r.detalle){ var dc = document.createElement('span'); dc.className = 'dc'; dc.textContent = 'Comió: ' + r.comida; row.appendChild(dc); }
-    if(r.foto) row.appendChild(fotoEnHist(r));
-    if(r.correcciones){ var cx = document.createElement('span'); cx.className = 'cx'; cx.textContent = 'Correcciones: ' + r.correcciones; row.appendChild(cx); }
+    // v19: miniatura de la foto (mismo diseño que COMIDAS) y el resto del registro al tocar la fila
+    if(r.foto){ row.classList.add('con-th'); row.appendChild(thumbReg(r)); }
+    var hx = document.createElement('div'); hx.className = 'hx';
+    if(r.comida && r.comida !== r.detalle){ var dc = document.createElement('span'); dc.className = 'dc'; dc.textContent = 'Comió: ' + r.comida; hx.appendChild(dc); }
+    if(tipo === 'dosis' && r.detalle){ var dg = document.createElement('span'); dg.className = 'dc'; dg.textContent = r.detalle; hx.appendChild(dg); }
+    if(r.foto) hx.appendChild(fotoEnHist(r));
+    if(r.correcciones){ var cx = document.createElement('span'); cx.className = 'cx'; cx.textContent = 'Correcciones: ' + r.correcciones; hx.appendChild(cx); }
     if(tipo === 'dosis' || tipo === 'hipo' || tipo === 'colacion' || tipo === 'lectura'){
       var ed = document.createElement('span'); ed.className = 'ed';
       var b = document.createElement('button'); b.type = 'button'; b.className = 'edbtn fx';
@@ -4776,9 +4793,34 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
       b.appendChild(document.createTextNode(r.anulado ? 'Ver o reactivar' : 'Corregir'));
       b.setAttribute('aria-label', 'Corregir ' + r.momento + ' de las ' + r.hora);
       b.addEventListener('click', function(){ openEdit(r); });
-      ed.appendChild(b); row.appendChild(ed);
+      ed.appendChild(b); hx.appendChild(ed);
+    }
+    if(hx.childNodes.length){
+      row.appendChild(hx);
+      var ch = document.createElement('span'); ch.className = 'chev'; ch.setAttribute('aria-hidden', 'true');
+      ch.innerHTML = '<svg class="ico"><use href="#i-chev"/></svg>'; row.appendChild(ch);
+      row.classList.add('abre');
+      row.tabIndex = 0; row.setAttribute('role', 'button');
+      function pintar(){ var ab = !!histAbiertos[r.id]; row.classList.toggle('abierto', ab); row.setAttribute('aria-expanded', ab ? 'true' : 'false'); }
+      function alternar(){ if(histAbiertos[r.id]) delete histAbiertos[r.id]; else histAbiertos[r.id] = 1; pintar(); }
+      pintar();
+      row.addEventListener('click', function(e){
+        if(e.target.closest && e.target.closest('.hx button, .hx a, .hx img')) return; // los botones de adentro hacen lo suyo
+        alternar();
+      });
+      row.addEventListener('keydown', function(e){ if(e.target === row && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); alternar(); } });
     }
     return row;
+  }
+  var histAbiertos = {}; // filas abiertas (se mantienen cuando REGISTRO se vuelve a dibujar al sincronizar)
+  function thumbReg(r){
+    var ph = document.createElement('span'); ph.className = 'th';
+    ph.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>';
+    if(sync.rol === 'familia') return ph; // en la familia la foto está en Drive: se ve con "Ver foto del plato"
+    (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){
+      if(o && o.mini && ph.parentNode){ var im = document.createElement('img'); im.className = 'th'; im.alt = 'Foto de ' + r.momento; im.src = o.mini; ph.parentNode.replaceChild(im, ph); }
+    }).catch(function(){});
+    return ph;
   }
   function renderHist(){
     var box = $('hist-list'); if(!box) return;

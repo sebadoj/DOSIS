@@ -22,10 +22,18 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v18'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v19'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 19 (20261204)
+- **REGISTRO más limpio**: cada fila muestra solo lo básico (hora, comida, glicemia con flecha, CH y dosis) y, si tiene foto, una
+  **miniatura** con el mismo diseño que las fotos de COMIDAS.
+- **Tocando la fila** (o la miniatura) se abre el resto: "Comió…", el detalle, **la foto grande**, las correcciones y el botón Corregir.
+  Tocando de nuevo se cierra; queda abierta aunque la lista se actualice. Tocar la foto grande la abre en pantalla completa.
+- En los celulares de la familia la miniatura muestra el ícono de cámara (la foto está en Drive) y al abrir aparece "Ver foto del plato".
+- Solo cambia la app: el script de la planilla sigue siendo el de la versión 17.
 
 ## Novedades de la versión 18 (20261204)
 - **Foto de la porción al terminar la espera para comer**: cuando pasan los 15 minutos suena la alarma de A COMER y pide
