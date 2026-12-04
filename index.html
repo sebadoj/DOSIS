@@ -458,6 +458,16 @@ h1{font-size:28px;letter-spacing:.01em;background:var(--grad);-webkit-background
 .eat-ov .eat-sub{font-size:clamp(20px,6vw,26px);font-weight:700;max-width:420px}
 .eat-ov .eat-late{font-size:16px;font-weight:600;opacity:.9}
 .eat-ov .btn{background:#fff;color:#0b7a42;border:0;font-size:20px;padding:18px 26px;border-radius:22px;width:100%;max-width:380px;box-shadow:0 18px 34px -16px rgba(0,0,0,.45)}
+/* v18 · foto de la porción al terminar la espera */
+.eat-ov .eat-foto{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:24px;background:rgba(255,255,255,.14)}
+.eat-ov .eat-fq{font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px}
+.eat-ov .eat-fq .ico{width:24px;height:24px}
+.eat-ov .eat-foto img{width:100%;max-height:30vh;object-fit:cover;border-radius:16px;animation:rise .5s var(--ease) backwards}
+.eat-ov .eat-fbtns{display:flex;gap:8px;width:100%}
+.eat-ov .eat-fbtns .btn{flex:1;font-size:17px;padding:14px 10px;box-shadow:none}
+.eat-ov .eat-fbtns .btn.sec{background:rgba(255,255,255,.22);color:#fff}
+.eat-ov .eat-fmsg{font-size:14px;font-weight:600;opacity:.95;min-height:18px}
+.eat-ov .btn.eat-quiet{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.6)}
 
 .appver{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
 .appver .av-name{font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--muted)}
@@ -1382,6 +1392,17 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
   <div class="eat-big" id="eat-big">A COMER</div>
   <div class="eat-sub" id="eat-sub">Desayuno</div>
   <div class="eat-late" id="eat-late" hidden></div>
+  <div class="eat-foto" id="eat-foto" hidden>
+    <div class="eat-fq" id="eat-fq"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>Sacale una foto a tu porción</div>
+    <img id="eat-fimg" alt="Foto de la porción" hidden>
+    <div class="eat-fbtns" id="eat-fbtns">
+      <button class="btn fx" id="eat-cam" type="button">Sacar foto</button>
+      <button class="btn sec fx" id="eat-gal" type="button">Galería</button>
+    </div>
+    <div class="eat-fmsg" id="eat-fmsg" role="status"></div>
+    <input class="hidden-input" id="eat-fcam" type="file" accept="image/*" capture="environment" tabindex="-1" aria-label="Sacar foto de la porción">
+    <input class="hidden-input" id="eat-fgal" type="file" accept="image/*" tabindex="-1" aria-label="Elegir foto de la porción">
+  </div>
   <button class="btn fx" id="eat-off" type="button">Apagar alarma</button>
 </div>
 
@@ -1634,8 +1655,8 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '17';
-  var APP_DATE = '20261203';
+  var APP_VERSION = '18';
+  var APP_DATE = '20261204';
   var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
   var V3KEY = 'mi2sis-ajustes-v3';
   var OLDKEY = 'mi2sis-ajustes-v2';
@@ -2662,7 +2683,7 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     renderHist();
     var conCuenta = needsTimer({meal:result.meal, rapi:ahoraU});
     if(conCuenta || gz){ unlockAudio(); askNotif(); }
-    if(conCuenta) startTimer(result.meal);
+    if(conCuenta) startTimer(result.meal, rec.id);
     $('btn-home').textContent = conCuenta ? 'Ver cuenta regresiva' : 'Volver al inicio';
     setTimeout(function(){
       $('res-actions').hidden = true;
@@ -2780,8 +2801,8 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     }catch(e){}
   }
 
-  function startTimer(meal){
-    timer = {end: Date.now() + TIMER_MS, meal: meal};
+  function startTimer(meal, rid){
+    timer = {end: Date.now() + TIMER_MS, meal: meal, rid: rid || ''};
     saveTimer();
     requestWake();
     runTick();
@@ -2827,11 +2848,12 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     $('eat-sub').textContent = MEALS[t.meal].name + ': pasaron los 15 minutos desde la inyección.';
     $('eat-late').hidden = late < 60000;
     $('eat-late').textContent = 'Se cumplió a las ' + hhmm(t.end) + '.';
+    pedirFotoPorcion(t);
     $('ov-eat').hidden = false;
     body.classList.add('modal-open');
     startAlarm();
     if(document.hidden) notifyEat(t.meal);
-    setTimeout(function(){ try{ $('eat-off').focus(); }catch(e){} }, 60);
+    setTimeout(function(){ try{ ($('eat-cam').offsetParent ? $('eat-cam') : $('eat-off')).focus(); }catch(e){} }, 60);
   }
   function cancelTimer(){
     if(tick){ clearInterval(tick); tick = null; }
@@ -2851,7 +2873,60 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     b.classList.add('arm'); b.textContent = 'Tocá de nuevo para cancelar';
     cancelArm = setTimeout(function(){ b.classList.remove('arm'); b.textContent = 'Cancelar cuenta'; }, 3500);
   });
+  /* v18 · Al terminar la espera para comer, suena la alarma y pide la foto de la porción.
+     La foto se pega al registro de esa comida (como la del plato): queda en el celular y se sube al Drive de la familia. */
+  var eatRec = null, eatCallada = false; // eatCallada: ya la apagó para sacar la foto
+  function recDeCuenta(t){
+    var r = null;
+    if(t.rid) r = hist.filter(function(x){ return x.id === t.rid; })[0] || null;
+    if(!r){ // cuentas de antes de la v18: el último registro de esa comida de hoy
+      var hoy = todayKey(), nom = MEALS[t.meal].name;
+      for(var i = hist.length - 1; i >= 0; i--){ var x = hist[i]; if(x.fecha === hoy && x.momento === nom && (x.tipo || 'dosis') === 'dosis'){ r = x; break; } }
+    }
+    return r;
+  }
+  function pedirFotoPorcion(t){
+    eatCallada = false;
+    eatRec = sync.rol === 'familia' ? null : recDeCuenta(t);
+    $('eat-fimg').hidden = true; $('eat-fimg').removeAttribute('src');
+    $('eat-fmsg').textContent = ''; $('eat-fbtns').hidden = false;
+    $('eat-off').textContent = 'Apagar alarma'; $('eat-off').classList.remove('eat-quiet');
+    if(!eatRec){ $('eat-foto').hidden = true; return; }
+    $('eat-foto').hidden = false;
+    if(eatRec.foto){ // ya tiene la foto del plato: se muestra y no se pide otra
+      $('eat-fq').lastChild.textContent = 'Foto del plato guardada';
+      $('eat-fbtns').hidden = true;
+      (memFoto[eatRec.id] ? Promise.resolve(memFoto[eatRec.id]) : fget(eatRec.id)).then(function(o){ if(o && o.mini){ $('eat-fimg').src = o.mini; $('eat-fimg').hidden = false; } }).catch(function(){});
+      return;
+    }
+    $('eat-fq').lastChild.textContent = 'Sacale una foto a tu porción';
+    $('eat-off').textContent = 'Ahora no · apagar alarma'; $('eat-off').classList.add('eat-quiet');
+  }
+  function fotoPorcion(file){
+    if(!file || !eatRec) return;
+    $('eat-fmsg').textContent = 'Guardando la foto…';
+    procesarFoto(file).then(function(f){
+      var r = eatRec;
+      r.foto = (sync.rol === 'principal' && syncReady()) ? 'pend' : 'local';
+      r.fotoN = 0; delete r.fotoIntento; delete r.fotoErr;
+      saveHist();
+      guardarFoto(r, f);
+      $('eat-fimg').src = f.mini; $('eat-fimg').hidden = false;
+      $('eat-fbtns').hidden = true;
+      $('eat-fq').lastChild.textContent = '¡Foto de la porción guardada!';
+      $('eat-fmsg').textContent = r.foto === 'pend' ? 'Se sube al Drive de la familia y queda en el registro de ' + r.momento + '.' : 'Queda en este celular, en el registro de ' + r.momento + '.';
+      $('eat-off').textContent = 'Listo'; $('eat-off').classList.remove('eat-quiet');
+      renderHist();
+      if(r.foto === 'pend') flush();
+    }, function(){ $('eat-fmsg').textContent = 'No se pudo leer la foto. Probá de nuevo.'; });
+  }
+  $('eat-cam').addEventListener('click', function(){ eatCallada = true; stopAlarm(); $('eat-fmsg').textContent = ''; $('eat-fcam').click(); });
+  $('eat-gal').addEventListener('click', function(){ eatCallada = true; stopAlarm(); $('eat-fmsg').textContent = ''; $('eat-fgal').click(); });
+  ['eat-fcam', 'eat-fgal'].forEach(function(id){
+    $(id).addEventListener('change', function(){ var f = this.files && this.files[0]; this.value = ''; fotoPorcion(f); });
+  });
   $('eat-off').addEventListener('click', function(){
+    eatRec = null;
     stopAlarm();
     $('ov-eat').hidden = true;
     syncModal();
@@ -3093,7 +3168,7 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     stopAlarm();
     $('ov-galarm').hidden = true; syncModal();
     if(!$('ov-halarm').hidden) startAlarm('ov-halarm');
-    else if(!$('ov-eat').hidden) startAlarm('ov-eat');
+    else if(!$('ov-eat').hidden && !eatCallada) startAlarm('ov-eat');
     openG2();
   });
   $('gt-min').addEventListener('click', function(){ $('ov-gtimer').hidden = true; syncModal(); updGrasa(); });
@@ -3278,7 +3353,7 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
   $('ha-off').addEventListener('click', function(){
     stopAlarm();
     $('ov-halarm').hidden = true; syncModal();
-    if(!$('ov-eat').hidden) startAlarm('ov-eat'); // si también terminó la cuenta para comer, esa sigue sonando
+    if(!$('ov-eat').hidden && !eatCallada) startAlarm('ov-eat'); // si también terminó la cuenta para comer, esa sigue sonando
     if(sync.rol !== 'familia') openHipo();
   });
   $('ht-min').addEventListener('click', function(){ $('ov-htimer').hidden = true; syncModal(); updHipo(); });

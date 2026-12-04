@@ -22,10 +22,17 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v17'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v18'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 18 (20261204)
+- **Foto de la porción al terminar la espera para comer**: cuando pasan los 15 minutos suena la alarma de A COMER y pide
+  **"Sacale una foto a tu porción"** (Sacar foto o Galería). Al tocar, se apaga la alarma; la foto queda en el registro de esa
+  comida, se sube al Drive de la familia y se pega en la fila de la planilla (igual que la foto del plato). "Ahora no" sigue sin foto.
+- Si ya se había sacado la foto del plato antes de calcular, la muestra y no pide otra.
+- Solo cambia la app: el script de la planilla sigue siendo el de la versión 17.
 
 ## Novedades de la versión 17 (20261203)
 - **Asistente por texto y voz**: en DOSIS, **DECIR O ESCRIBIR**. Juane habla (micrófono de Chrome en Android) o escribe lo que quiere registrar.
