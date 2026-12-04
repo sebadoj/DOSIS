@@ -22,10 +22,15 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v19'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v20'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 20 (20261204)
+- REGISTRO: la **miniatura de la foto va a la izquierda** de cada registro, igual que en COMIDAS. Los registros sin foto muestran el
+  cuadradito con un ícono (cámara en comidas y colaciones, gota en lecturas e HIPO), como los alimentos sin foto.
+- En los celulares de la familia, el cuadradito de los registros con foto se ve resaltado (la foto está en Drive: "Ver foto del plato" al abrir).
 
 ## Novedades de la versión 19 (20261204)
 - **REGISTRO más limpio**: cada fila muestra solo lo básico (hora, comida, glicemia con flecha, CH y dosis) y, si tiene foto, una
