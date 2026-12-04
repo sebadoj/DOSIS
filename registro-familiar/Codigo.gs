@@ -1,5 +1,5 @@
 /**
- * MIDOSIS · Registro familiar (versión 21)
+ * MIDOSIS · Registro familiar (versión 22)
  * Script para una Planilla de Google: guarda cada dosis (con carbohidratos), hipoglicemia, colación y
  * cambio de dosis; avisa por mail y con notificaciones al celular (Firebase) a la familia.
  * Desde la versión 12: tabla de alimentos (hoja "COMIDAS" desde la v13), qué comió y foto del plato (en la carpeta
@@ -15,6 +15,7 @@
  * la dosis la sigue calculando MIDOSIS y nada se registra sin confirmar. La clave de la API va en Propiedades del script
  * (ANTHROPIC_API_KEY), nunca en este archivo. Cada pedido queda anotado en la hoja "BOT".
  * Desde la versión 21: miniatura de cada foto de comida (hoja "REGISTRO fotos") para verla en REGISTRO en todos los celulares.
+ * Desde la versión 22: la foto grande se ve dentro de la app (accion=fotoGrande), sin abrir Drive.
  *
  * Instalación: ver INSTRUCCIONES.md
  *   1. Cambiá las dos claves de abajo por palabras tuyas, distintas entre sí.
@@ -125,21 +126,22 @@ function doGet(e) {
   if (!clave || (clave !== CLAVE_LECTURA && clave !== CLAVE_ESCRITURA)) {
     return json_({ ok: false, error: 'clave' });
   }
-  if (p.accion === 'probar') return json_({ ok: true, rol: clave === CLAVE_ESCRITURA ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 21 });
+  if (p.accion === 'probar') return json_({ ok: true, rol: clave === CLAVE_ESCRITURA ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 22 });
   if (p.accion === 'config_avisos') {
     return json_({ ok: true, firebase: firebaseListo_() ? { config: FIREBASE_WEB, vapidKey: FIREBASE_VAPID } : null });
   }
   if (p.accion === 'alimentos') { var al = leerAlimentos_(); return json_({ ok: true, alimentos: al.alimentos, invalidas: al.invalidas }); }
   if (p.accion === 'fotosAlim') return json_(fotosAlim_(String(p.ids || '').split(',')));
-  if (p.accion === 'fotosReg') return json_(fotosReg_(String(p.ids || '').split(',')));
+  if (p.accion === 'fotosReg') return json_(fotosReg_(String(p.ids || '').split(','), p.soloHoja === '1'));
+  if (p.accion === 'fotoGrande') return json_(fotoGrande_(String(p.id || '')));
   if (p.accion === 'sensor') return json_(sensor_());
   if (p.accion === 'menus') return json_({ ok: true, menus: leerMenus_() });
   // Versión 14: un día puntual (para navegar días anteriores en REGISTRO)
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 21, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 22, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
   var dias = Math.min(Math.max(parseInt(p.dias, 10) || 7, 1), 90);
   var tabla = { alimentos: [], invalidas: [] };
   try { tabla = leerAlimentos_(); } catch (err) { }
-  return json_({ ok: true, version: 21, bot: !!botClave_(), registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
+  return json_({ ok: true, version: 22, bot: !!botClave_(), registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
 }
 
 function doPost(e) {
@@ -150,7 +152,7 @@ function doPost(e) {
   if (datos.accion === 'suscribir') return json_(suscribir_(datos.token, datos.nombre, principal ? 'principal' : 'familia'));
   if (datos.accion === 'desuscribir') return json_(desuscribir_(datos.token));
   if (datos.accion === 'probar_aviso') return json_(probarAviso_(datos.token));
-  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 21 });
+  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 22 });
   // Versión 17: asistente (solo el celular de Juane, que es el que registra)
   if (datos.accion === 'bot') { if (!principal) return json_({ ok: false, error: 'clave' }); return json_(bot_(datos)); }
   // Versión 14: lo que también puede hacer la familia (Mamá y Papá)
@@ -166,6 +168,12 @@ function doPost(e) {
     return json_({ ok: true });
   }
   if (datos.accion === 'foto') { if (!principal) return json_({ ok: false, error: 'clave' }); return json_(guardarFoto_(datos)); }
+  if (datos.accion === 'miniReg') { // v22: el celular de Juane completa la miniatura de una foto que ya está en Drive
+    if (!principal) return json_({ ok: false, error: 'clave' });
+    var idm = String(datos.id || '');
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(idm) || !miniRegValida_(datos.mini)) return json_({ ok: false, error: 'mini' });
+    return json_({ ok: guardarMiniReg_(idm, datos.mini, null) });
+  }
   var r = datos.registro;
   var err = validar_(r);
   if (err) return json_({ ok: false, error: err });
@@ -1556,7 +1564,7 @@ function hojaFotosReg_() {
   }
   return h;
 }
-function miniValida_(m) {
+function miniRegValida_(m) { // v22: nombre propio (en la v21 pisaba al miniValida_ de las fotos de COMIDAS)
   m = String(m || '');
   if (m.indexOf('base64,') >= 0) m = m.slice(m.indexOf('base64,') + 7);
   if (m.length < 100 || m.length > 48000 || !/^[A-Za-z0-9+\/=]+$/.test(m)) return '';
@@ -1564,11 +1572,8 @@ function miniValida_(m) {
 }
 function guardarMiniReg_(id, mini, file) {
   try {
-    var b64 = miniValida_(mini), tipo = 'image/jpeg';
-    if (!b64 && file) { // sin miniatura de la app: la de Drive (puede no estar lista recién subida)
-      var t = null; try { t = file.getThumbnail(); } catch (e) { t = null; }
-      if (t) { b64 = Utilities.base64Encode(t.getBytes()); tipo = 'image/png'; if (b64.length > 48000) b64 = ''; }
-    }
+    var b64 = miniRegValida_(mini), tipo = 'image/jpeg';
+    if (!b64 && file) { var dm = miniDrive_(file); if (dm) { b64 = dm.b64; tipo = dm.tipo; } }
     if (!b64) return false;
     var h = hojaFotosReg_();
     var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -1583,8 +1588,46 @@ function guardarMiniReg_(id, mini, file) {
     return true;
   } catch (e) { return false; }
 }
+/** Miniatura chica de una foto que ya está en Drive (para las fotos de antes de la v22). */
+function miniDrive_(file) {
+  var fid = file.getId();
+  // 1) La miniatura que arma Drive, pedida chica (240 px)
+  try {
+    var tok = ScriptApp.getOAuthToken();
+    var r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + fid + '?fields=thumbnailLink', { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) {
+      var link = String((JSON.parse(r.getContentText()) || {}).thumbnailLink || '');
+      if (link) {
+        var t = UrlFetchApp.fetch(link.replace(/=s\d+$/, '') + '=s240', { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+        if (t.getResponseCode() === 200) {
+          var b = Utilities.base64Encode(t.getBlob().getBytes());
+          if (b.length > 100 && b.length <= 48000) return { b64: b, tipo: t.getBlob().getContentType() || 'image/jpeg' };
+        }
+      }
+    }
+  } catch (e) { }
+  // 2) La de DriveApp, si entra en una celda
+  try {
+    var th = file.getThumbnail();
+    if (th) { var b2 = Utilities.base64Encode(th.getBytes()); if (b2.length > 100 && b2.length <= 48000) return { b64: b2, tipo: 'image/png' }; }
+  } catch (e2) { }
+  return null;
+}
+/** v22: la foto grande (la de Drive) para verla dentro de la app. */
+function fotoGrande_(id) {
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) return { ok: false, error: 'id' };
+  var url = urlsFoto_([id])[id];
+  if (!url) return { ok: false, error: 'sin-foto' };
+  try {
+    var blob = fotoBlob_(url);
+    if (!blob) return { ok: false, error: 'sin-foto' };
+    var bytes = blob.getBytes();
+    if (bytes.length > 3000000) return { ok: false, error: 'grande' };
+    return { ok: true, foto: 'data:image/jpeg;base64,' + Utilities.base64Encode(bytes) };
+  } catch (e) { return { ok: false, error: 'drive' }; }
+}
 /** Miniaturas para REGISTRO (cualquiera de las dos claves). Las que faltan las intenta armar con la miniatura de Drive. */
-function fotosReg_(ids) {
+function fotosReg_(ids, soloHoja) {
   ids = (ids || []).map(function (x) { return String(x).trim(); }).filter(function (x) { return /^[A-Za-z0-9-]{8,64}$/.test(x); }).slice(0, 30);
   var out = {};
   if (!ids.length) return { ok: true, fotos: out };
@@ -1594,7 +1637,7 @@ function fotosReg_(ids) {
   if (h && h.getLastRow() > 1) {
     h.getRange(2, 1, h.getLastRow() - 1, 2).getValues().forEach(function (f) { var id = String(f[0]); if (quiero[id] && f[1]) out[id] = String(f[1]); });
   }
-  var faltan = ids.filter(function (x) { return !out[x]; }).slice(0, 6);
+  var faltan = soloHoja ? [] : ids.filter(function (x) { return !out[x]; }).slice(0, 6);
   if (faltan.length) {
     var urls = urlsFoto_(faltan);
     faltan.forEach(function (id) {

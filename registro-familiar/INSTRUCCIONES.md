@@ -1,4 +1,4 @@
-# MIDOSIS · Configurar el registro familiar (versión 21)
+# MIDOSIS · Configurar el registro familiar (versión 22)
 
 Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
@@ -138,6 +138,15 @@ COMIDAS y los MENUS **como están en la planilla en ese momento**: lo que agregu
 - Cada pedido cuesta menos de una décima de centavo de dólar (modelo `claude-haiku-5-5`); un mes normal, centavos.
 - Tope en el script: **150 pedidos por día** (`BOT_MAX_DIA`). Tope de plata: el límite mensual de la Consola (US$ 5).
 - Hoja **BOT**: cada pedido con lo que dijo Juane, lo que entendió, la pregunta, tokens y costo aproximado. Se puede borrar.
+
+## Actualizar a la versión 22 (si ya tenías el script instalado)
+1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a ponerlos
+   (las claves y el link de DATOS_GLUCOSA ya vienen en el de la Mac). La clave de la API sigue en Propiedades del script.
+2. Si venís de la 20 o antes, ejecutá **configurar** (crea la hoja **REGISTRO fotos**). Desde la 21 no hace falta.
+3. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.**
+
+Nuevo en la 22: la app pide la foto grande a la planilla para verla adentro (sin ir a Drive) y la miniatura de las fotos viejas
+sale de la miniatura chica de Drive. Si la primera vez Apps Script pide permisos de nuevo, aceptalos.
 
 ## Actualizar a la versión 21 (si ya tenías el script instalado)
 1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a ponerlos

@@ -27,6 +27,19 @@ Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'mi
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
 
+## Novedades de la versión 22 (20261204)
+- **Las fotos se ven siempre, en todos los celulares.** En la v21 la miniatura que mandaba la app era demasiado grande para la
+  planilla y se perdía (por eso el celular de Juane no veía las fotos). Ahora va una miniatura chica (240 px) que siempre entra,
+  y las fotos de antes se completan solas: la planilla usa la miniatura chica de Drive y el celular de Juane manda la que falte.
+- **La foto grande se ve dentro de la app**: al abrir un registro aparece la foto grande (la de Drive, pedida a la planilla), sin
+  tener que ir a Drive. Tocándola se ve a pantalla completa.
+- **REGISTRO en renglones**, como los alimentos de COMIDAS (miniatura o ícono a la izquierda):
+  1. hora · tipo (Desayuno, Cena, HIPO, Pre dormir…) · 2. glicemia · 3. carbohidratos (en la HIPO, lo que comió) ·
+  4. dosis inyectadas (RAPI y NPH; la NPH solo si se puso). Al abrir: qué comió, cómo se calculó la RAPI, la foto grande,
+  las correcciones y Corregir.
+- **Íconos**: los mismos de la pestaña DOSIS (sol naciente, sol, café, cubiertos, luna, manzana, gota, alerta).
+- **Hay que actualizar el script de la planilla** (versión 22).
+
 ## Novedades de la versión 21 (20261204)
 - REGISTRO: la **foto real de la comida** se ve en miniatura a la izquierda **en todos los celulares** (también en los de Mamá y Papá).
   La app manda una miniatura chica junto con la foto y la planilla la guarda en la hoja nueva **"REGISTRO fotos"**. Para las fotos de
