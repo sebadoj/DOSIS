@@ -667,11 +667,13 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
 .hist-row .tag.cor{background:var(--accent-soft);color:var(--accent)}
 .hist-row .cx{grid-column:2 / 4;font:500 12px var(--font-body);color:var(--muted);white-space:pre-line}
 /* v19/v20 · REGISTRO compacto: miniatura a la IZQUIERDA (como COMIDAS), lo básico a la vista y el resto al tocar la fila */
-.hist-row{grid-template-columns:56px 46px 1fr auto;gap:4px 10px}
+.hist-row{grid-template-columns:56px 46px minmax(0,1fr) auto;gap:4px 10px}
+.hist-row .mm{min-width:0;overflow-wrap:anywhere}
 .hist-row .th{grid-column:1;grid-row:1 / 3;width:56px;height:56px;border-radius:14px;object-fit:cover;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);align-self:center}
 .hist-row .th .ico{width:22px;height:22px;opacity:.5}
-.hist-row .th.hay{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accent-soft)}
-.hist-row .th.hay .ico{opacity:1}
+.hist-row .th.ic{background:color-mix(in srgb,var(--mc,var(--accent)) 17%,var(--surface));color:var(--mc,var(--accent));border-color:transparent}
+.hist-row .th.ic .ico{width:28px;height:28px;opacity:1}
+.hist-row .th.ic.hay{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mc,var(--accent)) 55%,transparent)}
 .hist-row.red .th{border-color:color-mix(in srgb,var(--crit) 35%,var(--line));color:var(--crit)}
 .hist-row .hh{grid-column:2;grid-row:1}
 .hist-row .mm{grid-column:3;grid-row:1}
@@ -817,6 +819,10 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M12 9v4M12 16.5v.01"/></symbol>
     <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 7c-1.5-1.3-4-1.6-5.6-.2C4.5 8.4 4.6 12 6 15c1.2 2.6 3 4.6 4.5 4.6.7 0 1-.4 1.5-.4s.8.4 1.5.4c1.5 0 3.3-2 4.5-4.6 1.4-3 1.5-6.6-.4-8.2C16 5.4 13.5 5.7 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/></symbol>
+    <symbol id="i-desayuno" viewBox="0 0 24 24"><path d="M3.5 7h6.5l-1 13H4.5z"/><path d="M4 12h5.5"/><path d="M12.6 12.3A2.7 2.7 0 0 1 14.3 7.5h5a2.7 2.7 0 0 1 1.7 4.8V20h-8.4z"/></symbol>
+    <symbol id="i-colacion" viewBox="0 0 24 24"><path d="M4.5 5.5c-.8 6.6 3.4 12.4 10.3 12.6"/><path d="M4.5 5.5c1.6 5.2 4.8 8.6 10.3 9.7"/><path d="M4.5 5.5 3.6 4"/><rect x="15.6" y="3.5" width="5" height="11.5" rx="1.6" transform="rotate(12 18 9)"/><path d="M15.8 7.4l4.9 1M15.3 10.6l4.9 1"/></symbol>
+    <symbol id="i-merienda" viewBox="0 0 24 24"><path d="M3.8 13.2h9.4l-1.5 6.8H5.3z"/><path d="M3.4 13.2c0-3.1 2.3-5.3 5.1-5.3s5.1 2.2 5.1 5.3"/><path d="M8.5 7.9V6.2"/><circle cx="18.6" cy="16.4" r="3.1"/><path d="M18.6 13.3c0-1.2.6-2.1 1.7-2.6"/></symbol>
+    <symbol id="i-plato" viewBox="0 0 24 24"><path d="M2.8 13.6h18.4"/><path d="M4.4 13.6c.8 3.4 3.9 5.9 7.6 5.9s6.8-2.5 7.6-5.9"/><path d="M6.6 13.6c.4-2.4 2.6-4.1 5.4-4.1s5 1.7 5.4 4.1"/><path d="M10 7.2c-.7-.8-.7-1.7 0-2.6M14 7.2c-.7-.8-.7-1.7 0-2.6"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></symbol>
@@ -1676,7 +1682,7 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
   var $ = function(id){return document.getElementById(id)};
   var root = document.documentElement;
   var body = document.body;
-  var APP_VERSION = '20';
+  var APP_VERSION = '21';
   var APP_DATE = '20261204';
   var KEY = 'midosis-ajustes-v4';     // v10: carbohidratos + escala nueva de corrección
   var V3KEY = 'mi2sis-ajustes-v3';
@@ -4186,7 +4192,7 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     var w = fotoWrites[r.id] || Promise.resolve();
     return w.then(function(){ return memFoto[r.id] || fget(r.id).catch(function(){ return null; }); }).then(function(o){
       if(!o || !o.full){ r.foto = ''; r.fotoErr = 'perdida'; saveHist(); return; }
-      return apiPost({clave:sync.clave, accion:'foto', id:r.id, fecha:r.fecha, hora:r.hora, momento:r.momento, data:o.full.slice(o.full.indexOf(',') + 1)}, ms).then(function(res){
+      return apiPost({clave:sync.clave, accion:'foto', id:r.id, fecha:r.fecha, hora:r.hora, momento:r.momento, data:o.full.slice(o.full.indexOf(',') + 1), mini:o.mini ? o.mini.slice(o.mini.indexOf(',') + 1) : ''}, ms).then(function(res){
         if(res && res.ok && esUrlFoto(res.url)){
           r.foto = res.url; delete r.fotoErr; saveHist();
           delete memFoto[r.id];
@@ -4234,6 +4240,11 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
 
   function fotoEnHist(r){
     var ft = document.createElement('span'); ft.className = 'ft';
+    var img = document.createElement('img'); img.alt = 'Foto del plato'; img.hidden = true;
+    img.addEventListener('click', function(){ verFoto(r); });
+    ft.appendChild(img);
+    if(miniMem[r.id]){ img.src = miniMem[r.id]; img.hidden = false; }
+    else (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){ if(o && o.mini){ img.src = o.mini; img.hidden = false; } }).catch(function(){});
     if(sync.rol === 'familia'){
       if(esUrlFoto(r.foto)){
         var a = document.createElement('a'); a.href = r.foto; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver foto del plato';
@@ -4241,10 +4252,6 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
       }
       return ft;
     }
-    var img = document.createElement('img'); img.alt = 'Foto del plato'; img.hidden = true;
-    img.addEventListener('click', function(){ verFoto(r); });
-    ft.appendChild(img);
-    (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){ if(o && o.mini){ img.src = o.mini; img.hidden = false; } }).catch(function(){});
     var b = document.createElement('button'); b.type = 'button';
     b.textContent = r.foto === 'pend' ? ((r.fotoN || 0) >= FOTO_MAX ? (r.fotoErr === 'script' ? 'Foto · falta actualizar el script de la planilla' : 'Foto · no subió: SISTEMA → Enviar pendientes') : 'Foto · se sube a Drive cuando haya internet') : (r.foto === 'local' ? 'Foto · solo en este celular' : 'Ver foto');
     b.addEventListener('click', function(){ verFoto(r); });
@@ -4257,7 +4264,8 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     if(esUrlFoto(r.foto)) $('foto-drive').href = r.foto;
     $('foto-img').removeAttribute('src');
     (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){
-      if(o && (o.mini || o.full)) $('foto-img').src = o.mini || o.full;
+      var src = (o && (o.mini || o.full)) || miniMem[r.id];
+      if(src) $('foto-img').src = src;
       else $('foto-sub').textContent += ' · La foto ya no está en este celular' + (esUrlFoto(r.foto) ? ': abrila en Drive.' : '.');
     }).catch(function(){});
     showOv($('ov-foto'), $('foto-close'));
@@ -4820,16 +4828,63 @@ header .sync-chip{margin-left:auto;font-size:11.5px;padding:5px 10px;max-width:4
     return row;
   }
   var histAbiertos = {}; // filas abiertas (se mantienen cuando REGISTRO se vuelve a dibujar al sincronizar)
+  // v21: ícono de cada tipo de registro cuando no hay foto (los de DOSIS para pre dormir, lectura, HIPO y corrección)
+  function iconoReg(r){
+    var t = r.tipo || 'dosis', m = norm(r.momento || '');
+    if(t === 'hipo') return {ico:'i-alert', mc:'hipo'};
+    if(t === 'lectura') return {ico:'i-drop', mc:'lectura'};
+    if(t === 'colacion') return {ico:'i-colacion', mc:'colacion'};
+    if(m.indexOf('desayuno') === 0) return {ico:'i-desayuno', mc:'desayuno'};
+    if(m.indexOf('almuerzo') === 0) return {ico:'i-plato', mc:'almuerzo'};
+    if(m.indexOf('merienda') === 0) return {ico:'i-merienda', mc:'merienda'};
+    if(m.indexOf('cena') === 0) return {ico:'i-plato', mc:'cena'};
+    if(m.indexOf('pre dormir') === 0) return {ico:MEALS.dormir.icon, mc:'dormir'};
+    return {ico:'i-drop', mc:'corr'}; // corrección de hiperglicemia (y el viejo "Fuera de hora")
+  }
   function thumbReg(r){
-    var ph = document.createElement('span'); ph.className = 'th';
-    var t = r.tipo || 'dosis';
-    ph.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#' + (t === 'lectura' || t === 'hipo' ? 'i-drop' : 'i-camera') + '"/></svg>';
-    if(r.foto) ph.classList.add('hay');
-    if(!r.foto || sync.rol === 'familia') return ph; // en la familia la foto está en Drive: se ve con "Ver foto del plato"
+    var ph = document.createElement('span'), ic = iconoReg(r);
+    ph.className = 'th ic' + (r.foto ? ' hay' : ''); ph.dataset.meal = ic.mc;
+    ph.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#' + ic.ico + '"/></svg>';
+    if(!r.foto) return ph;
+    if(miniMem[r.id]){ setTimeout(function(){ ponerMiniReg(r.id, miniMem[r.id]); }, 0); return ph; }
     (memFoto[r.id] ? Promise.resolve(memFoto[r.id]) : fget(r.id)).then(function(o){
-      if(o && o.mini && ph.parentNode){ var im = document.createElement('img'); im.className = 'th'; im.alt = 'Foto de ' + r.momento; im.src = o.mini; ph.parentNode.replaceChild(im, ph); }
-    }).catch(function(){});
+      if(o && o.mini) ponerMiniReg(r.id, o.mini);
+      else if(esUrlFoto(r.foto)) pedirMiniReg(r.id); // la foto está en Drive: la miniatura se pide a la planilla
+    }).catch(function(){ if(esUrlFoto(r.foto)) pedirMiniReg(r.id); });
     return ph;
+  }
+  // Pone la miniatura en la fila (y en el detalle abierto) de ese registro
+  function ponerMiniReg(id, mini){
+    var row = document.querySelector('#hist-list .hist-row[data-id="' + id + '"]');
+    if(!row) return;
+    var th = row.querySelector('.th');
+    if(th && th.tagName !== 'IMG'){ var im = document.createElement('img'); im.className = 'th'; im.alt = 'Foto'; im.src = mini; th.parentNode.replaceChild(im, th); }
+    var big = row.querySelector('.hx .ft img');
+    if(big && !big.getAttribute('src')){ big.src = mini; big.hidden = false; }
+  }
+  var miniCola = [], miniTimer = 0, miniPedidas = {}, miniNo = 0, miniMem = {}; // miniMem: las que llegaron de la planilla en esta sesión
+  function pedirMiniReg(id){
+    if(sync.rol === 'off' || !syncReady() || Date.now() - miniNo < 3600000) return;
+    if(miniPedidas[id] && Date.now() - miniPedidas[id] < 600000) return;
+    miniPedidas[id] = Date.now();
+    if(miniCola.indexOf(id) < 0) miniCola.push(id);
+    clearTimeout(miniTimer);
+    miniTimer = setTimeout(function(){
+      var ids = miniCola.splice(0, 25);
+      if(!ids.length) return;
+      apiGet({clave:sync.clave, accion:'fotosReg', ids:ids.join(',')}).then(function(res){
+        if(res && res.ok && !res.fotos){ miniNo = Date.now(); return; } // script anterior a la v21: no vuelve a pedir por una hora
+        if(!res || !res.ok){ ids.forEach(function(k){ delete miniPedidas[k]; }); return; } // falló: se reintenta la próxima vez
+        Object.keys(res.fotos).forEach(function(k){
+          var mini = String(res.fotos[k] || '');
+          if(!/^data:image\/(jpeg|png);base64,/.test(mini)) return;
+          miniMem[k] = mini;
+          fget(k).then(function(o){ if(!o || !o.mini) return fput({id:k, mini:mini, at:Date.now(), remota:true}); }).catch(function(){});
+          ponerMiniReg(k, mini);
+        });
+        if(miniCola.length) pedirMiniReg(miniCola[0]);
+      }, function(){ ids.forEach(function(k){ delete miniPedidas[k]; }); });
+    }, 60);
   }
   function renderHist(){
     var box = $('hist-list'); if(!box) return;

@@ -1,4 +1,4 @@
-# MIDOSIS · Configurar el registro familiar (versión 17)
+# MIDOSIS · Configurar el registro familiar (versión 21)
 
 Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
@@ -95,7 +95,7 @@ Los avisos los manda **Firebase** (de Google, gratis). Se configura una sola vez
 **Desde la versión 13** la tabla se llama **COMIDAS**: es una pestaña propia en MIDOSIS (DOSIS / COMIDAS, arriba de todo) y una hoja de la planilla con ese nombre. Si tenías la hoja **Alimentos** de la versión 12, el script la renombra solo y le suma las columnas **Grupo** y **Fuente** sin tocar lo que ya había. La primera vez que el celular de Juane abre la versión 13 carga la tabla inicial (141 alimentos del plan de la nutricionista, la guía Roche y tablas rioplatenses) y queda anotado en el registro como **Carga inicial de comidas**. Lo marcado *revisar con la nutricionista* conviene confirmarlo con ella.
 
 **Hoja COMIDAS.** MIDOSIS arma la comida con una tabla propia: cuántos gramos de carbohidratos tiene cada alimento. Se carga de dos maneras, y las dos quedan iguales:
-- En el celular de Juane: pestaña **COMIDAS** → Desbloquear para editar (contraseña de Juane o MamaPapa) → **Agregar alimento** → **Guardar alimentos**.
+- En el celular de Juane: pestaña **COMIDAS** → Desbloquear para editar (contraseña de Juane o de la familia) → **Agregar alimento** → **Guardar alimentos**.
 - En la compu: hoja **COMIDAS** de la planilla, una fila por alimento:
 
 | ID (no tocar) | Alimento | Medida (g o unidad) | Cantidad de referencia | Carbohidratos (g) | Grupo | Fuente |
@@ -138,6 +138,12 @@ COMIDAS y los MENUS **como están en la planilla en ese momento**: lo que agregu
 - Cada pedido cuesta menos de una décima de centavo de dólar (modelo `claude-haiku-5-5`); un mes normal, centavos.
 - Tope en el script: **150 pedidos por día** (`BOT_MAX_DIA`). Tope de plata: el límite mensual de la Consola (US$ 5).
 - Hoja **BOT**: cada pedido con lo que dijo Juane, lo que entendió, la pregunta, tokens y costo aproximado. Se puede borrar.
+
+## Actualizar a la versión 21 (si ya tenías el script instalado)
+1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a ponerlos
+   (las claves y el link de DATOS_GLUCOSA ya vienen en el de la Mac). La clave de la API sigue en Propiedades del script.
+2. Ejecutá **configurar** (crea la hoja **REGISTRO fotos**).
+3. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.**
 
 ## Actualizar a la versión 17 (si ya tenías el script instalado)
 1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a ponerlos.

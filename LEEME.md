@@ -22,10 +22,19 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v20'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v21'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 21 (20261204)
+- REGISTRO: la **foto real de la comida** se ve en miniatura a la izquierda **en todos los celulares** (también en los de Mamá y Papá).
+  La app manda una miniatura chica junto con la foto y la planilla la guarda en la hoja nueva **"REGISTRO fotos"**. Para las fotos de
+  antes, la planilla usa la miniatura que arma Drive.
+- Sin foto, cada registro muestra su ícono con el color de su comida: **Desayuno** vaso y tostada · **Almuerzo y Cena** plato con comida ·
+  **Merienda** postre y fruta · **Colación** banana y barrita de cereal · **Pre dormir, Lectura capilar, Hipoglicemia y Corrección** el
+  mismo ícono que tienen en DOSIS.
+- **Hay que actualizar el script de la planilla** (versión 21).
 
 ## Novedades de la versión 20 (20261204)
 - REGISTRO: la **miniatura de la foto va a la izquierda** de cada registro, igual que en COMIDAS. Los registros sin foto muestran el
