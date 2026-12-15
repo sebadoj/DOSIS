@@ -1,4 +1,4 @@
-# MIDOSIS · Configurar el registro familiar (versión 23)
+# MIDOSIS · Configurar el registro familiar (versión 24)
 
 Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
@@ -149,6 +149,15 @@ COMIDAS y los MENUS **como están en la planilla en ese momento**: lo que agregu
 
 La planilla consulta cada 5 minutos, y cada minuto mientras alguien tiene MIDOSIS abierta. Las lecturas quedan en la hoja **GLUCOSA**;
 las alarmas de cada celular, en la hoja **Avisos** (columna Alarmas de glucosa).
+
+## Actualizar a la versión 24 (si ya tenías el script instalado)
+1. Copiá a un costado, del `Codigo` que tenés: **las dos claves** (`CLAVE_ESCRITURA` y `CLAVE_LECTURA`), los 3 datos de Firebase, `CARPETA_FOTOS_LINK` y `CARPETA_SENSOR_LINK`.
+2. Borrá todo en `Codigo`, pegá el `Codigo.gs` nuevo y volvé a poner esos datos, iguales.
+3. Borrá todo en `Sensor` y pegá el `Sensor.gs` nuevo. El mail y la clave de LibreLinkUp están en Propiedades: no se tocan.
+4. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.** No hace falta ejecutar **configurar**.
+5. En MIDOSIS → DATOS, tocá **Traer el historial de antes** (una sola vez, desde cualquier celular).
+
+Si cambia una clave por error, los celulares y el guardián dejan de leer: MIDOSIS avisa "Clave incorrecta".
 
 ## Actualizar a la versión 23 (si ya tenías el script instalado)
 1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo en `Codigo`, pegá el `Codigo.gs` nuevo y volvé a ponerlos.

@@ -1,5 +1,5 @@
 /**
- * MIDOSIS · Registro familiar (versión 23)
+ * MIDOSIS · Registro familiar (versión 24)
  * Script para una Planilla de Google: guarda cada dosis (con carbohidratos), hipoglicemia, colación y
  * cambio de dosis; avisa por mail y con notificaciones al celular (Firebase) a la familia.
  * Desde la versión 12: tabla de alimentos (hoja "COMIDAS" desde la v13), qué comió y foto del plato (en la carpeta
@@ -16,6 +16,7 @@
  * (ANTHROPIC_API_KEY), nunca en este archivo. Cada pedido queda anotado en la hoja "BOT".
  * Desde la versión 21: miniatura de cada foto de comida (hoja "REGISTRO fotos") para verla en REGISTRO en todos los celulares.
  * Desde la versión 22: la foto grande se ve dentro de la app (accion=fotoGrande), sin abrir Drive.
+ * Desde la versión 24: registro de humor y deporte (hoja Registro), y el historial del sensor se guarda en la hoja GLUCOSA.
  * Desde la versión 23: glucosa del sensor (archivo Sensor.gs, al lado de este): lectura en la app, alarmas por celular y
  * columna "Origen glicemia" (dice Sensor cuando el valor lo puso el sensor y no el dedo).
  *
@@ -72,7 +73,7 @@ var COLUMNAS = ['ID', 'Fecha', 'Hora', 'Momento', 'Glicemia (mg/dL)', 'NPH (U)',
                 'RAPI corrección (U)', 'RAPI total (U)', 'Fuera de horario', 'Registrado',
                 'Tipo', 'Tendencia', 'Detalle', 'Usuario', 'Carbohidratos (g)', 'Comida', 'Foto', 'Correcciones', 'Anulado', 'Origen glicemia'];
 var COL_CORR = 19, COL_ANUL = 20, COL_ORIGEN = 21;
-var TIPOS = { dosis: 'Dosis', hipo: 'HIPO', colacion: 'Colación', ajuste: 'Cambio de dosis', lectura: 'Lectura capilar' };
+var TIPOS = { dosis: 'Dosis', hipo: 'HIPO', colacion: 'Colación', ajuste: 'Cambio de dosis', lectura: 'Lectura capilar', humor: 'Humor', deporte: 'Deporte' };
 var TENDENCIAS = { sube: '↑ Sube rápido', sube45: '↗ Sube', estable: '→ Estable', baja45: '↘ Baja', baja: '↓ Baja rápido' };
 var GLICEMIA_BAJA = 70;
 var ROJO_FONDO = '#f8d4d1';
@@ -130,7 +131,7 @@ function doGet(e) {
   if (!clave || (clave !== CLAVE_LECTURA && clave !== CLAVE_ESCRITURA)) {
     return json_({ ok: false, error: 'clave' });
   }
-  if (p.accion === 'probar') return json_({ ok: true, rol: clave === CLAVE_ESCRITURA ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 23 });
+  if (p.accion === 'probar') return json_({ ok: true, rol: clave === CLAVE_ESCRITURA ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 24 });
   if (p.accion === 'config_avisos') {
     return json_({ ok: true, firebase: firebaseListo_() ? { config: FIREBASE_WEB, vapidKey: FIREBASE_VAPID } : null });
   }
@@ -142,11 +143,11 @@ function doGet(e) {
   if (p.accion === 'menus') return json_({ ok: true, menus: leerMenus_() });
   if (p.accion === 'glucosa') return json_(haySensor_() ? glucosaApi_(p) : { ok: true, glu: 1, falta: true });
   // Versión 14: un día puntual (para navegar días anteriores en REGISTRO)
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 23, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 24, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
   var dias = Math.min(Math.max(parseInt(p.dias, 10) || 7, 1), 90);
   var tabla = { alimentos: [], invalidas: [] };
   try { tabla = leerAlimentos_(); } catch (err) { }
-  return json_({ ok: true, version: 23, bot: !!botClave_(), registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
+  return json_({ ok: true, version: 24, bot: !!botClave_(), registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
 }
 
 function doPost(e) {
@@ -162,9 +163,11 @@ function doPost(e) {
   // Versión 23: alarmas de glucosa de ese celular y recepción del sensor (los tres usuarios)
   if (datos.accion === 'alarmasGlu') return json_(haySensor_() ? glucosaGuardarAlarmas_(datos.token, datos.alarmas) : { ok: false, error: 'sin-sensor' });
   if (datos.accion === 'recepcion') return json_(haySensor_() ? glucosaRecepcion_(datos) : { ok: false, error: 'sin-sensor' });
+  // Versión 24: lecturas de antes, del archivo que se exportaba del sensor (una sola vez)
+  if (datos.accion === 'glucosaHistorial') return json_(haySensor_() && typeof glucosaHistorial_ === 'function' ? glucosaHistorial_(datos) : { ok: false, error: 'viejo' });
   if (datos.accion === 'desuscribir') return json_(desuscribir_(datos.token));
   if (datos.accion === 'probar_aviso') return json_(probarAviso_(datos.token));
-  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 23 });
+  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 24 });
   // Versión 17: asistente (solo el celular de Juane, que es el que registra)
   if (datos.accion === 'bot') { if (!principal) return json_({ ok: false, error: 'clave' }); return json_(bot_(datos)); }
   // Versión 14: lo que también puede hacer la familia (Mamá y Papá)
@@ -211,6 +214,7 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+  if (extra_(r)) return json_({ ok: true, mails: 0, avisos: 0 });
   var enviados = avisar_(r);
   var push = 0;
   try { push = avisarCelulares_(r); } catch (err2) { /* el registro y el mail ya quedaron */ }
@@ -264,6 +268,10 @@ function validar_(r) {
     r.glicemia = null;
     if (!r.detalle) return 'detalle';
     if (!r.usuario) return 'usuario';
+  } else if (extra_(r)) { // Versión 24: humor y deporte no llevan glicemia
+    if (r.glicemia !== null && r.glicemia !== undefined && r.glicemia !== '') return 'glicemia';
+    r.glicemia = null;
+    if (!r.detalle || r.detalle.length > 200) return 'detalle';
   } else if (!(r.parte2 && r.glicemia === null) && !entero_(r.glicemia)) return 'glicemia';
   if (r.tipo !== 'dosis' && (r.nph || r.bolo || r.correccion || r.rapi)) return 'dosis';
   if (r.tipo === 'colacion' && !r.detalle) return 'detalle';
@@ -272,6 +280,9 @@ function validar_(r) {
   r.origenG = (r.origenG === 'sensor' && typeof r.glicemia === 'number') ? 'sensor' : '';
   return '';
 }
+
+/** Versión 24: registros que solo se anotan (sin mail ni aviso al celular). */
+function extra_(r) { return r.tipo === 'humor' || r.tipo === 'deporte'; }
 
 function esHipo_(r) {
   return r.tipo === 'hipo' || (typeof r.glicemia === 'number' && r.glicemia < GLICEMIA_BAJA);
@@ -793,7 +804,7 @@ function editar_(d) {
   } finally {
     lock.releaseLock();
   }
-  try { avisarCorreccion_(antes, r, por, textos); } catch (e2) { }
+  if (!extra_(antes)) { try { avisarCorreccion_(antes, r, por, textos); } catch (e2) { } }
   return { ok: true, registro: r };
 }
 

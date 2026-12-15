@@ -152,16 +152,19 @@ function glucosaUltima_() {
   try { return JSON.parse(libreProps_().getProperty('LIBRE_ULTIMA') || 'null'); } catch (e) { return null; }
 }
 
-/** GET accion=glucosa&horas=24[&fresco=1]  o  &dias=90 (para DATOS) */
+/** GET accion=glucosa&horas=24[&fresco=1]  o  &dias=400  o  &desde=ms (para DATOS) */
 function glucosaApi_(q) {
   var p = libreProps_(), act = null, err = null;
   try { act = JSON.parse(p.getProperty('LIBRE_ACTIVO') || 'null'); } catch (e) { }
   var activo = !!(act && act.si);
   if (activo && q.fresco === '1') librePasada_(55000);
   try { err = JSON.parse(p.getProperty('LIBRE_ERROR') || 'null'); } catch (e2) { }
-  var dias = Math.min(parseInt(q.dias, 10) || 0, 90);
+  var dias = Math.min(parseInt(q.dias, 10) || 0, 400);
   var horas = dias ? dias * 24 : Math.min(Math.max(parseInt(q.horas, 10) || 24, 1), 72);
-  return { ok: true, glu: 1, version: 23, ahora: Date.now(), activo: activo, por: act ? act.por : '', desde: act ? act.t : 0,
+  var desde = Number(q.desde) || 0, hist = null; // Versión 24: solo lo nuevo desde esa hora
+  if (desde > 0) horas = Math.min(Math.max(Math.ceil((Date.now() - desde) / 3600000), 1), 400 * 24);
+  try { hist = JSON.parse(p.getProperty('LIBRE_HIST') || 'null'); } catch (e3) { }
+  return { ok: true, glu: 1, version: 24, hist: hist, ahora: Date.now(), activo: activo, por: act ? act.por : '', desde: act ? act.t : 0,
            configurado: !!(p.getProperty('LIBRE_MAIL') && p.getProperty('LIBRE_CLAVE')),
            consulta: Number(p.getProperty('LIBRE_CONSULTA') || 0), error: err, ultima: glucosaUltima_(), lecturas: glucosaLeer_(horas) };
 }
@@ -183,6 +186,42 @@ function glucosaRecepcion_(d) {
   if (d.activar === false) { libreApagar_(por); return glucosaApi_({ horas: 24 }); }
   try { libreEncender_(por); } catch (e) { return { ok: false, error: 'libre', msg: String(e.message || e).slice(0, 300) }; }
   return glucosaApi_({ horas: 24 });
+}
+
+/* ---------- Versión 24: historial de antes (lo que estaba en los archivos de Drive) ---------- */
+
+/** POST accion=glucosaHistorial {lecturas:[[hora ms, mg/dL], ...], nombre, ultima, por}. Se puede repetir: no duplica. */
+function glucosaHistorial_(d) {
+  var l = d.lecturas;
+  if (!Array.isArray(l) || !l.length || l.length > 5000) return { ok: false, error: 'lecturas' };
+  var max = Date.now() + 10 * 60000, min = new Date(2015, 0, 1).getTime();
+  for (var i = 0; i < l.length; i++) {
+    var x = l[i];
+    if (!Array.isArray(x) || typeof x[0] !== 'number' || typeof x[1] !== 'number' || !(x[0] > min && x[0] < max) || !(x[1] >= 20 && x[1] <= 600)) return { ok: false, error: 'lecturas' };
+  }
+  l = l.slice().sort(function (a, b) { return a[0] - b[0]; });
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { ok: false, error: 'ocupada' };
+  try {
+    var hoja = libreHoja_(), n = hoja.getLastRow(), nuevas = [], j = 0, sep = LIBRE.JUNTO_MIN * 60000;
+    var ya = n < 2 ? [] : hoja.getRange(2, 1, n - 1, 1).getValues().map(function (f) { return f[0] instanceof Date ? f[0].getTime() : NaN; })
+      .filter(function (t) { return !isNaN(t); }).sort(function (a, b) { return a - b; });
+    var previa = -Infinity;
+    l.forEach(function (x) {
+      while (j < ya.length && ya[j] < x[0] - sep) j++;
+      if ((j < ya.length && ya[j] < x[0] + sep) || x[0] - previa < sep) return;
+      previa = x[0];
+      nuevas.push([new Date(x[0]), Math.round(x[1]), '', new Date(), 'archivo', '']);
+    });
+    if (nuevas.length) {
+      hoja.getRange(n + 1, 1, nuevas.length, LIBRE.COLUMNAS.length).setValues(nuevas);
+      // Las de antes van arriba: las lecturas del día se buscan al final de la hoja
+      hoja.getRange(2, 1, n - 1 + nuevas.length, LIBRE.COLUMNAS.length).sort(1);
+      SpreadsheetApp.flush();
+    }
+    if (d.ultima) libreProps_().setProperty('LIBRE_HIST', JSON.stringify({ t: Date.now(), nombre: String(d.nombre || '').replace(/[<>]/g, '').slice(0, 80), por: String(d.por || '').replace(/[<>]/g, '').slice(0, 30) }));
+    return { ok: true, nuevas: nuevas.length };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- Alarmas de glucosa: cada celular con sus valores (hoja Avisos, columna Alarmas) ---------- */

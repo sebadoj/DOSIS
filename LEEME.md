@@ -22,10 +22,22 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v23'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v24'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 24 (20261215)
+- **La glucosa del sensor queda siempre arriba**, antes de las pestañas, con el botón **LEER AHORA**. Al bajar por la pantalla queda
+  en una tira, y adentro de un registro se achica a un renglón. Arriba quedan solo el logo y MIDOSIS; si algo no llega a la planilla, aparece un aviso.
+- **Micrófono flotante** abajo a la derecha para DECIR O ESCRIBIR (celular de Juane). Se quitó el botón de DOSIS.
+- **SENSOR**: el gráfico muestra comidas, RAPI, NPH, capilares, deporte y humor; cada cosa se prende y se apaga. Suma el tiempo en
+  baja, en rango y en alta, y la lista de registros. Después, las alarmas; al final, la recepción de datos.
+- **HUMOR** y **DEPORTE** en DOSIS → Otros registros, con caritas. Quedan en la planilla y en REGISTRO, se pueden corregir y anular.
+  No mandan mail ni aviso, y **no cambian ninguna dosis**.
+- **DATOS** lee la hoja GLUCOSA y guarda las lecturas en el celular: la segunda vez pide solo lo nuevo. Ya no hace falta subir archivos a
+  Drive. **Traer el historial de antes** (una sola vez) pasa a la planilla el último archivo que había en DATOS_GLUCOSA.
+- **Hay que actualizar `Codigo.gs` y `Sensor.gs`** (versión 24).
 
 ## Novedades de la versión 23 (20261215)
 - **SENSOR es la pestaña principal**: la glucosa del FreeStyle en grande, con la flecha, la hora y cuántos minutos tiene; gráfico de
