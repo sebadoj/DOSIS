@@ -22,10 +22,28 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v21'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v23'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 23 (20261215)
+- **SENSOR es la pestaña principal**: la glucosa del FreeStyle en grande, con la flecha, la hora y cuántos minutos tiene; gráfico de
+  3, 6, 12 y 24 horas (los huecos se ven como huecos), promedio, % en rango, mínima y máxima.
+- **La glicemia entra sola en los registros** (comida, corrección, colación, primera ingesta de HIPO, segunda dosis y asistente) si la
+  lectura tiene **hasta 10 minutos**. Se ve que es del sensor, se puede cambiar por la del dedo, y la dosis se confirma como siempre.
+  Si es más vieja, si no hay señal o si el sensor marca LO/HI, queda vacía y pide el dedo.
+- **Lectura capilar** nunca se completa con el sensor. Al volver a medir una HIPO (a los 15 minutos) se pide el dedo y el sensor queda como opción.
+- **Alarmas por celular** (Juane, Mamá y Papá, cada uno las suyas): baja (70 a 100, siempre prendida), alta (150 a 400), bajando rápido,
+  subiendo rápido y sin datos (15 a 120 min). Con la app cerrada llegan como notificación; hay que tener los avisos activados.
+- **Menos de 70 en el celular de Juane**: suena y ofrece *Empezar HIPO ahora* o *Medir con el dedo primero*.
+- **Recepción de datos** (en SENSOR): estado, última consulta, errores, *Leer ahora*, encender y apagar.
+- **REGISTRO** marca "sensor" cuando la glicemia la puso el sensor; la planilla tiene la columna **Origen glicemia**.
+- **DATOS** suma solo las lecturas de la hoja GLUCOSA al archivo de Drive. Las glicemias del sensor no se dibujan como capilares.
+- Las cuentas regresivas (a comer, HIPO, segunda dosis) se ven en todas las pestañas.
+- **Hay que actualizar el script** (`Codigo.gs` versión 23) **y agregar `Sensor.gs`**.
+
+Las alarmas de la app de Abbott tienen que quedar prendidas: las de MIDOSIS dependen de internet y pueden llegar más tarde.
 
 ## Novedades de la versión 22 (20261204)
 - **Las fotos se ven siempre, en todos los celulares.** En la v21 la miniatura que mandaba la app era demasiado grande para la

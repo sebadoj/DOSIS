@@ -1,5 +1,5 @@
 /* MIDOSIS: service worker. Guarda la app para que abra sin internet y muestra los avisos de la familia. */
-const VERSION = 'midosis-v22';
+const VERSION = 'midosis-v23';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -74,7 +74,7 @@ function armarAviso(raw) {
   let d = {};
   if (raw && typeof raw === 'object') d = (raw.data && typeof raw.data === 'object') ? raw.data : (raw.notification || raw);
   const hipo = d.hipo === '1' || d.tipo === 'hipo' || d.tipo === 'hipo15';
-  const urgente = hipo || d.tipo === 'grasa2'; // v14: segunda dosis por comida alta en grasa
+  const urgente = hipo || d.tipo === 'grasa2' || (d.tipo === 'glu' && (d.sub === 'baja' || d.sub === 'sinDatos')); // v14: segunda dosis por grasa · v23: glucosa baja o sin datos
   return {
     titulo: String(d.titulo || d.title || 'MIDOSIS'),
     opciones: {
@@ -103,10 +103,11 @@ self.addEventListener('push', (e) => {
 });
 
 self.addEventListener('notificationclick', (e) => {
+  const datos = (e.notification.data && e.notification.data.d) || {};
   e.notification.close();
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
-      for (const c of cs) { if ('focus' in c) { c.postMessage({ midosis: 'abrir' }); return c.focus(); } }
+      for (const c of cs) { if ('focus' in c) { c.postMessage({ midosis: 'abrir', datos }); return c.focus(); } }
       return self.clients.openWindow('./');
     })
   );

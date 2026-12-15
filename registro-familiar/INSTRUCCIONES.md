@@ -1,4 +1,4 @@
-# MIDOSIS · Configurar el registro familiar (versión 22)
+# MIDOSIS · Configurar el registro familiar (versión 23)
 
 Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
@@ -138,6 +138,23 @@ COMIDAS y los MENUS **como están en la planilla en ese momento**: lo que agregu
 - Cada pedido cuesta menos de una décima de centavo de dólar (modelo `claude-haiku-5-5`); un mes normal, centavos.
 - Tope en el script: **150 pedidos por día** (`BOT_MAX_DIA`). Tope de plata: el límite mensual de la Consola (US$ 5).
 - Hoja **BOT**: cada pedido con lo que dijo Juane, lo que entendió, la pregunta, tokens y costo aproximado. Se puede borrar.
+
+## 10. Sensor FreeStyle (versión 23)
+1. **Cuenta:** en la app FreeStyle LibreLink de Juane → Menú o Perfil → Aplicaciones conectadas → LibreLinkUp → Conectar o Administrar → Agregar contacto,
+   con el mail de MIDOSIS. En otro celular, instalar LibreLinkUp, crear la cuenta con ese mail y aceptar. Ahí se tiene que ver la glucosa.
+2. **Archivo:** en Apps Script, **+ → Secuencia de comandos**, nombre `Sensor`, y pegar `Sensor.gs` completo (si estaba el beta1, reemplazarlo).
+3. **Clave:** Configuración del proyecto → Propiedades de la secuencia de comandos: `LIBRE_MAIL` y `LIBRE_CLAVE` (la de LibreLinkUp). Nunca en el código ni en GitHub.
+4. **Probar:** ejecutar `libreProbar`. Tiene que decir CONEXION OK, con un valor y una hora que coincidan con la app de Juane.
+5. **Encender:** desde MIDOSIS → SENSOR → Recepción de datos, o ejecutando `libreActivar`.
+
+La planilla consulta cada 5 minutos, y cada minuto mientras alguien tiene MIDOSIS abierta. Las lecturas quedan en la hoja **GLUCOSA**;
+las alarmas de cada celular, en la hoja **Avisos** (columna Alarmas de glucosa).
+
+## Actualizar a la versión 23 (si ya tenías el script instalado)
+1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo en `Codigo`, pegá el `Codigo.gs` nuevo y volvé a ponerlos.
+2. Agregá `Sensor.gs` y hacé el punto 10.
+3. Ejecutá **configurar** (agrega las columnas nuevas y la hoja GLUCOSA).
+4. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.**
 
 ## Actualizar a la versión 22 (si ya tenías el script instalado)
 1. Copiá a un costado los 3 datos de Firebase y `CARPETA_FOTOS_LINK`. Borrá todo, pegá el `Codigo.gs` nuevo y volvé a ponerlos
