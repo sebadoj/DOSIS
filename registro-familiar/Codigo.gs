@@ -1,5 +1,5 @@
 /**
- * MIDOSIS · Registro familiar (versión 24)
+ * MIDOSIS · Registro familiar (versión 25)
  * Script para una Planilla de Google: guarda cada dosis (con carbohidratos), hipoglicemia, colación y
  * cambio de dosis; avisa por mail y con notificaciones al celular (Firebase) a la familia.
  * Desde la versión 12: tabla de alimentos (hoja "COMIDAS" desde la v13), qué comió y foto del plato (en la carpeta
@@ -16,6 +16,7 @@
  * (ANTHROPIC_API_KEY), nunca en este archivo. Cada pedido queda anotado en la hoja "BOT".
  * Desde la versión 21: miniatura de cada foto de comida (hoja "REGISTRO fotos") para verla en REGISTRO en todos los celulares.
  * Desde la versión 22: la foto grande se ve dentro de la app (accion=fotoGrande), sin abrir Drive.
+ * Desde la versión 25: el asistente entiende humor y deporte, y los celulares con la app de MIDOSIS reciben los avisos de cada registro.
  * Desde la versión 24: registro de humor y deporte (hoja Registro), y el historial del sensor se guarda en la hoja GLUCOSA.
  * Desde la versión 23: glucosa del sensor (archivo Sensor.gs, al lado de este): lectura en la app, alarmas por celular y
  * columna "Origen glicemia" (dice Sensor cuando el valor lo puso el sensor y no el dedo).
@@ -131,7 +132,7 @@ function doGet(e) {
   if (!clave || (clave !== CLAVE_LECTURA && clave !== CLAVE_ESCRITURA)) {
     return json_({ ok: false, error: 'clave' });
   }
-  if (p.accion === 'probar') return json_({ ok: true, rol: clave === CLAVE_ESCRITURA ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 24 });
+  if (p.accion === 'probar') return json_({ ok: true, rol: clave === CLAVE_ESCRITURA ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 25 });
   if (p.accion === 'config_avisos') {
     return json_({ ok: true, firebase: firebaseListo_() ? { config: FIREBASE_WEB, vapidKey: FIREBASE_VAPID } : null });
   }
@@ -143,11 +144,11 @@ function doGet(e) {
   if (p.accion === 'menus') return json_({ ok: true, menus: leerMenus_() });
   if (p.accion === 'glucosa') return json_(haySensor_() ? glucosaApi_(p) : { ok: true, glu: 1, falta: true });
   // Versión 14: un día puntual (para navegar días anteriores en REGISTRO)
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 24, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.fecha || ''))) return json_({ ok: true, version: 25, fecha: p.fecha, registros: leer_(0, String(p.fecha)) });
   var dias = Math.min(Math.max(parseInt(p.dias, 10) || 7, 1), 90);
   var tabla = { alimentos: [], invalidas: [] };
   try { tabla = leerAlimentos_(); } catch (err) { }
-  return json_({ ok: true, version: 24, bot: !!botClave_(), registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
+  return json_({ ok: true, version: 25, bot: !!botClave_(), registros: leer_(dias), config: leerConfig_(), alimentos: tabla.alimentos, alimInvalidas: tabla.invalidas });
 }
 
 function doPost(e) {
@@ -167,7 +168,7 @@ function doPost(e) {
   if (datos.accion === 'glucosaHistorial') return json_(haySensor_() && typeof glucosaHistorial_ === 'function' ? glucosaHistorial_(datos) : { ok: false, error: 'viejo' });
   if (datos.accion === 'desuscribir') return json_(desuscribir_(datos.token));
   if (datos.accion === 'probar_aviso') return json_(probarAviso_(datos.token));
-  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 24 });
+  if (datos.accion === 'probar') return json_({ ok: true, rol: principal ? 'principal' : 'familia', avisos: firebaseListo_(), bot: !!botClave_(), version: 25 });
   // Versión 17: asistente (solo el celular de Juane, que es el que registra)
   if (datos.accion === 'bot') { if (!principal) return json_({ ok: false, error: 'clave' }); return json_(bot_(datos)); }
   // Versión 14: lo que también puede hacer la familia (Mamá y Papá)
@@ -620,8 +621,29 @@ function textoAviso_(r) {
   return { titulo: 'MIDOSIS · ' + r.momento, cuerpo: 'Por ' + r.usuario + ': ' + r.detalle };
 }
 
+/**
+ * Versión 25: los últimos avisos quedan acá para la app de MIDOSIS (Android), que los pide cada minuto junto con la glucosa.
+ * Los celulares que siguen con MIDOSIS en el navegador los reciben por Firebase, como siempre.
+ */
+function guardarAviso_(d) {
+  var p = PropertiesService.getScriptProperties(), l = [];
+  try { l = JSON.parse(p.getProperty('AVISOS_ULT') || '[]'); } catch (e) { }
+  var t = Date.now(); if (l.length && l[l.length - 1].t >= t) t = l[l.length - 1].t + 1;
+  var o = { t: t, titulo: String(d.titulo).slice(0, 120), cuerpo: String(d.cuerpo).slice(0, 400), tipo: d.tipo, hipo: d.hipo === '1' ? 1 : 0, id: d.id };
+  if (d.cancela) o.cancela = 1;
+  if (d.fin) { o.fin = Number(d.fin); o.paso = d.paso; }
+  l.push(o);
+  p.setProperty('AVISOS_ULT', JSON.stringify(l.slice(-12)));
+}
+/** Los avisos después de esa hora, de los últimos 60 minutos. */
+function avisosDesde_(t) {
+  var l = [];
+  try { l = JSON.parse(PropertiesService.getScriptProperties().getProperty('AVISOS_ULT') || '[]'); } catch (e) { }
+  var corte = Math.max(Number(t) || 0, Date.now() - 3600000);
+  return l.filter(function (x) { return x.t > corte; });
+}
+
 function avisarCelulares_(r) {
-  if (!firebaseListo_()) return 0;
   var t = textoAviso_(r);
   var hipo = esHipo_(r);
   var base = idMs_(r.id);
@@ -629,6 +651,8 @@ function avisarCelulares_(r) {
   if (r.tipo === 'hipo' && base && (r.detalle === 'Primera ingesta' || r.detalle === 'Segunda ingesta')) {
     datos.paso = r.detalle; datos.fin = String(base + HIPO_MS);
   }
+  try { guardarAviso_(datos); } catch (e) { }
+  if (!firebaseListo_()) return 0;
   return enviarFcm_(tokens_(), datos, hipo).enviados;
 }
 
@@ -821,7 +845,10 @@ function avisarCorreccion_(antes, r, por, textos) {
           '<p style="color:#777;font-size:13px;margin-top:18px">Aviso automático de MIDOSIS.</p></div>' });
     } catch (e) { }
   });
-  if (firebaseListo_()) enviarFcm_(tokens_(), { titulo: titulo, cuerpo: cuerpo, tipo: 'correccion', hipo: '0', tag: 'midosis-corr-' + antes.id, id: antes.id }, false);
+  var av = { titulo: titulo, cuerpo: cuerpo, tipo: 'correccion', hipo: '0', tag: 'midosis-corr-' + antes.id, id: antes.id };
+  if (r.anulado && antes.tipo === 'hipo') av.cancela = 1;
+  try { guardarAviso_(av); } catch (e2) { }
+  if (firebaseListo_()) enviarFcm_(tokens_(), av, false);
 }
 
 
@@ -1278,7 +1305,11 @@ var HOJA_BOT = 'BOT';
 var COL_BOT = ['Fecha', 'Hora', 'Lo que dijo Juane', 'Lo que entendió', 'Pregunta del bot', 'Tokens entrada', 'Tokens salida', 'Costo aprox. (US$)', 'Estado'];
 // US$ por millón de tokens de Claude Haiku 5.5 (diciembre 2026): entrada, salida, escritura y lectura de caché
 var BOT_PRECIO = { entrada: 0.10, salida: 0.50, cacheEscr: 0.125, cacheLect: 0.01 };
-var BOT_INTENCIONES = ['comida', 'colacion', 'correccion', 'lectura', 'hipo', 'nph', 'segunda_dosis', 'no_entendi'];
+var BOT_INTENCIONES = ['comida', 'colacion', 'correccion', 'lectura', 'hipo', 'nph', 'segunda_dosis', 'humor', 'deporte', 'no_entendi'];
+// Versión 25: los mismos nombres que usa la app (si se agrega uno, va en los dos lugares)
+var BOT_HUMORES = ['Contento', 'Tranquilo', 'Con energía', 'Normal', 'Cansado', 'Nervioso', 'Triste', 'Enojado'];
+var BOT_DEPORTES = ['NATACIÓN', 'FÚTBOL', 'VOLEIBOL', 'HANDBALL', 'GIMNASIA LICEO', 'SKATE', 'SUP', 'PLAYA', 'CORRER', 'BICICLETA'];
+var BOT_ESFUERZOS = ['Muy suave', 'Suave', 'Medio', 'Fuerte', 'Muy fuerte'];
 var BOT_MOMENTOS = ['desayuno', 'almuerzo', 'merienda', 'cena', 'pre_dormir', 'ninguno'];
 var BOT_TEND = ['sube', 'sube45', 'estable', 'baja45', 'baja', 'no_dicha'];
 
@@ -1328,6 +1359,9 @@ function botSistema_(alims, menus) {
   L.push('- lectura: lectura capilar o del sensor suelta, solo para anotar la glicemia.');
   L.push('- hipo: hipoglicemia. SIEMPRE que la glicemia sea menor a 70, la intención es hipo, sin importar lo demás, y no hagas otras preguntas.');
   L.push('- segunda_dosis: la segunda dosis de RAPI de una comida alta en grasa ("ya me di la segunda", "no me la puse").');
+  L.push('- deporte: hizo o está haciendo deporte. Necesita el deporte y el esfuerzo. No lleva glicemia: no la preguntes.');
+  L.push('- humor: cómo se siente o su estado de ánimo. No lleva glicemia: no la preguntes.');
+  L.push('Se registra una cosa por vez: si dice dos, hacé la primera. Pero una glicemia menor a 70 gana siempre (hipo).');
   L.push('- no_entendi: si no tiene que ver con registrar algo de la diabetes. Explicá en "pregunta" qué podés registrar.');
   L.push('Si no está claro qué comida es, usá el contexto (hora, horario de cada comida y lo ya registrado hoy) y si igual hay duda, preguntá.');
   L.push('Horarios: desayuno 8 a 11, almuerzo 12 a 15, merienda 16 a 18, cena 20 a 22, pre dormir 22 a 24.');
@@ -1348,6 +1382,12 @@ function botSistema_(alims, menus) {
   L.push('  Alimentos sin carbohidratos que no están en la lista (agua, café sin azúcar, edulcorante): ignoralos.');
   L.push('- rapi_dicha: si Juane dice cuántas unidades de RAPI (insulina rápida) se puso o se va a poner, ese número; si no, -1. Solo informativo: MIDOSIS calcula la dosis.');
   L.push('- segunda: aplicada o no_aplicada para la intención segunda_dosis; en las demás, no_corresponde.');
+  L.push('- deporte: uno de la lista (' + BOT_DEPORTES.join(', ') + '); no_dicho si no lo dijo o no corresponde. "Gimnasia" o "educación física" es GIMNASIA LICEO; surf de remo, remar parado o paddle es SUP. Si hizo uno que no está en la lista, dejalo en no_dicho y preguntá a cuál de la lista se parece más.');
+  L.push('- esfuerzo: ' + BOT_ESFUERZOS.join(', ') + '; no_dicho si no lo dijo. "Tranqui" es Suave; "normal" es Medio; "a full", "re intenso" o "me mató" es Muy fuerte. Si no lo dijo, preguntalo; no lo deduzcas del deporte.');
+  L.push('- minutos: cuánto duró el deporte, en minutos; 0 si no lo dijo (no lo preguntes).');
+  L.push('- hora_inicio: a qué hora empezó el deporte, HH:MM de 24 horas, solo si lo dijo; si no, vacío (no la preguntes).');
+  L.push('- humor: ' + BOT_HUMORES.join(', ') + ' (el más parecido a lo que dijo); no_dicho si no corresponde. Si no se parece claramente a uno, preguntá.');
+  L.push('- nota: para humor, el motivo en pocas palabras y con las palabras de Juane, si lo dijo ("porque ganamos"); si no, vacío.');
   L.push('- descripcion: texto breve de lo que comió (para colación o la ingesta de una hipo); vacío si no aplica.');
   L.push('');
   L.push('Hablás con Juane: si preguntás, que sea amable, corta y de a una cosa por vez.');
@@ -1386,9 +1426,15 @@ function botEsquema_() {
       rapi_dicha: { type: 'integer' },
       segunda: { type: 'string', enum: ['aplicada', 'no_aplicada', 'no_corresponde'] },
       descripcion: str,
+      deporte: { type: 'string', enum: BOT_DEPORTES.concat(['no_dicho']) },
+      esfuerzo: { type: 'string', enum: BOT_ESFUERZOS.concat(['no_dicho']) },
+      minutos: { type: 'integer' },
+      hora_inicio: str,
+      humor: { type: 'string', enum: BOT_HUMORES.concat(['no_dicho']) },
+      nota: str,
       pregunta: str
     },
-    required: ['intencion', 'momento', 'glicemia', 'tendencia', 'alta_en_grasa', 'alimentos', 'menus', 'nuevos', 'no_encontrados', 'rapi_dicha', 'segunda', 'descripcion', 'pregunta'],
+    required: ['intencion', 'momento', 'glicemia', 'tendencia', 'alta_en_grasa', 'alimentos', 'menus', 'nuevos', 'no_encontrados', 'rapi_dicha', 'segunda', 'descripcion', 'deporte', 'esfuerzo', 'minutos', 'hora_inicio', 'humor', 'nota', 'pregunta'],
     additionalProperties: false
   };
 }
@@ -1497,8 +1543,13 @@ function botLimpiar_(o, porId, mPorId, conSensor) {
     grasa: botEnum_(o.alta_en_grasa, ['si', 'no', 'no_dicho'], 'no_dicho'),
     alimentos: [], menus: [], nuevos: [], noEncontrados: [], items: {},
     rapiDicha: -1, segunda: botEnum_(o.segunda, ['aplicada', 'no_aplicada', 'no_corresponde'], 'no_corresponde'),
-    descripcion: botTxt_(o.descripcion, 200), pregunta: botTxt_(o.pregunta, 300)
+    descripcion: botTxt_(o.descripcion, 200), pregunta: botTxt_(o.pregunta, 300),
+    deporte: BOT_DEPORTES.indexOf(o.deporte) >= 0 ? o.deporte : '', esfuerzo: BOT_ESFUERZOS.indexOf(o.esfuerzo) >= 0 ? o.esfuerzo : '',
+    minutos: 0, hora: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(o.hora_inicio || '')) ? o.hora_inicio : '',
+    humor: BOT_HUMORES.indexOf(o.humor) >= 0 ? o.humor : '', nota: botTxt_(o.nota, 120)
   };
+  var mi = Number(o.minutos);
+  if (isFinite(mi) && mi >= 1 && mi <= 600) r.minutos = Math.round(mi);
   var preg = [];
   var g = Number(o.glicemia);
   if (isFinite(g) && g > 0) {
@@ -1536,6 +1587,11 @@ function botLimpiar_(o, porId, mPorId, conSensor) {
   // Menor a 70: hipoglicemia, sin más preguntas
   if (r.glicemia && r.glicemia < GLICEMIA_BAJA) { r.intencion = 'hipo'; r.pregunta = ''; return r; }
   var hayComida = r.alimentos.length || r.menus.length || r.nuevos.length;
+  if (r.intencion === 'humor' && !r.humor) preg.push('¿Cómo te sentís: ' + BOT_HUMORES.slice(0, -1).join(', ').toLowerCase() + ' o enojado?');
+  if (r.intencion === 'deporte') {
+    if (!r.deporte) preg.push('¿Qué deporte fue? Puedo anotar ' + BOT_DEPORTES.join(', ').toLowerCase() + '.');
+    if (!r.esfuerzo) preg.push('¿Cómo fue el esfuerzo: muy suave, suave, medio, fuerte o muy fuerte?');
+  }
   if (r.intencion === 'nph') r.momento = 'pre_dormir';
   if (r.intencion === 'comida') {
     if (r.momento === 'pre_dormir') r.intencion = 'nph';
@@ -1548,7 +1604,7 @@ function botLimpiar_(o, porId, mPorId, conSensor) {
   if (['comida', 'nph', 'colacion', 'correccion', 'lectura', 'hipo'].indexOf(r.intencion) >= 0 && !r.glicemia && !delSensor) preg.push('¿Cuánto te dio la glicemia?');
   if (r.intencion === 'correccion' && r.tendencia === 'no_dicha' && !delSensor) preg.push('¿Cómo viene la flecha del sensor: sube, estable o baja?');
   if (r.noEncontrados.length && (r.intencion === 'comida' || r.intencion === 'colacion')) preg.push('No encuentro ' + r.noEncontrados.join(', ') + ' en COMIDAS. ¿Cuántos gramos de carbohidratos tiene una porción?');
-  if (r.intencion === 'no_entendi' && !r.pregunta) r.pregunta = 'Puedo registrar comidas, colaciones, correcciones, lecturas capilares, hipoglicemias, la NPH de la noche y la segunda dosis por grasa. ¿Qué querés registrar?';
+  if (r.intencion === 'no_entendi' && !r.pregunta) r.pregunta = 'Puedo registrar comidas, colaciones, correcciones, lecturas capilares, hipoglicemias, la NPH de la noche, la segunda dosis por grasa, deporte y humor. ¿Qué querés registrar?';
   if (!r.pregunta && preg.length) r.pregunta = preg[0];
   return r;
 }
@@ -1566,6 +1622,7 @@ function botAnotar_(conv, r, uso, estado) {
         (r.alimentos.length ? ' · ' + r.alimentos.map(function (a) { var it = r.items[a.id]; return (it ? it.n : a.id) + ' ' + (a.q10 / 10) + (it && it.t === 'g' ? ' g' : ' u'); }).join(', ') : '') +
         (r.menus.length ? ' · menú ' + r.menus.map(function (m) { return m.n; }).join(', ') : '') +
         (r.nuevos.length ? ' · nuevo ' + r.nuevos.map(function (x) { return x.n + ' ' + (x.c10 / 10) + ' g CH'; }).join(', ') : '') +
+        (r.deporte ? ' · ' + r.deporte + (r.esfuerzo ? ' ' + r.esfuerzo : '') + (r.minutos ? ' ' + r.minutos + ' min' : '') : '') + (r.intencion === 'humor' && r.humor ? ' · ' + r.humor : '') +
         (r.rapiDicha >= 0 ? ' · dijo ' + r.rapiDicha + ' U' : '');
     }
     h.appendRow([Utilities.formatDate(ahora, tz, 'yyyy-MM-dd'), Utilities.formatDate(ahora, tz, 'HH:mm'), dijo.slice(0, 1000), ent.slice(0, 1000),

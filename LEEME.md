@@ -22,10 +22,21 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v24'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v25'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 25 (20261216)
+- **Un comando de voz para cada registro.** El micrófono muestra Comida, Colación, Corrección, Capilar, HIPO, NPH, Segunda dosis,
+  Deporte y Humor, cada uno con un ejemplo. Se puede tocar uno y hablar, o decirlo directo.
+- Los comandos cortos y claros ("fútbol fuerte una hora", "estoy cansado", "hipo 62", "lectura capilar 132") se entienden en el celular:
+  andan **sin internet** y no gastan del asistente. El resto lo sigue viendo el asistente, que pregunta si tiene dudas.
+- Todo se confirma antes de guardar. "HIPO" sin número abre directo la pantalla de HIPO.
+- **Modo app**: MIDOSIS puede correr adentro de la app de Android (repo MIDOSIS-APP), con alarmas aunque el teléfono esté bloqueado.
+  En el navegador sigue funcionando igual que antes.
+- Una HIPO **anulada** ya no sigue contando los 15 minutos en los celulares de la familia.
+- **Hay que actualizar `Codigo.gs` y `Sensor.gs`** (versión 25). Ninguna dosis ni regla cambió.
 
 ## Novedades de la versión 24 (20261215)
 - **La glucosa del sensor queda siempre arriba**, antes de las pestañas, con el botón **LEER AHORA**. Al bajar por la pantalla queda
