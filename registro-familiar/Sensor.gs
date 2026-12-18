@@ -1,9 +1,9 @@
 /**
- * MIDOSIS · Sensor.gs (versión 25)
+ * MIDOSIS · Sensor.gs (versión 27)
  * Trae la glucosa del FreeStyle desde LibreLinkUp, la guarda en la hoja GLUCOSA, se la da a la app (pestaña SENSOR
  * y registros) y manda las alarmas de glucosa a cada celular según lo que cada uno eligió.
  *
- * Va como archivo aparte, al lado de Codigo.gs (versión 25). Si ya tenías el Sensor beta1, reemplazalo entero por este.
+ * Va como archivo aparte, al lado de Codigo.gs (versión 27). Si ya tenías el Sensor beta1, reemplazalo entero por este.
  *
  * Antes de usarlo, cargar en Configuración del proyecto > Propiedades de la secuencia de comandos:
  *   LIBRE_MAIL      mail de la cuenta de LibreLinkUp
@@ -166,7 +166,7 @@ function glucosaApi_(q) {
   try { hist = JSON.parse(p.getProperty('LIBRE_HIST') || 'null'); } catch (e3) { }
   var avisos = []; // Versión 25: la app de MIDOSIS pide también los avisos de los registros
   if (q.avisos && typeof avisosDesde_ === 'function') avisos = avisosDesde_(q.avisos);
-  return { ok: true, glu: 1, avisos: avisos, version: 25, hist: hist, ahora: Date.now(), activo: activo, por: act ? act.por : '', desde: act ? act.t : 0,
+  return { ok: true, glu: 1, avisos: avisos, version: 27, hist: hist, ahora: Date.now(), activo: activo, por: act ? act.por : '', desde: act ? act.t : 0,
            configurado: !!(p.getProperty('LIBRE_MAIL') && p.getProperty('LIBRE_CLAVE')),
            consulta: Number(p.getProperty('LIBRE_CONSULTA') || 0), error: err, ultima: glucosaUltima_(), lecturas: glucosaLeer_(horas) };
 }

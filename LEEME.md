@@ -22,10 +22,31 @@ Abrir `index.html` directo desde el celular o la compu como archivo **no** permi
 - **iPhone (Safari)**: abrí el link, tocá Compartir > Agregar a pantalla de inicio.
 
 ## Para actualizarla
-Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v25'`). La app se actualiza sola al abrirla con internet.
+Cambiá los archivos en el hosting y subí el número en `sw.js` (`VERSION = 'midosis-v27'`). La app se actualiza sola al abrirla con internet.
 
 ## Datos
 Los ajustes, las dosis fijas, los rangos de corrección y los "Listo" del día se guardan solo en el navegador de cada celular. No se comparten entre dispositivos.
+
+## Novedades de la versión 27 (20261217)
+- **El día va del primer registro al último.** Lo que se anota pasada la medianoche (la NPH, la colación, una HIPO) queda en el día que está
+  terminando, con una etiqueta "madrugada del…". El día nuevo empieza a las 5:00, o con el Desayuno si es antes. La fecha y la hora de cada
+  registro no se tocan: las cuentas de horas (2 h de la última RAPI, segunda dosis) siguen igual. En la planilla hay una columna nueva, **Día**.
+  De paso: si a las 00:30 se quiere repetir la NPH de las 23:00, ahora avisa "doble dosis" (antes el día se había reiniciado y no avisaba).
+- **Aviso de las 23:45** si falta la NPH de la noche o la colación (cualquier colación desde las 21:00). Se apaga en SENSOR → Alarmas.
+- **No se mandan más mails.**
+- **Un solo motor en la app de Android**: el guardián es el único que habla con la planilla. La glucosa está al abrir y los registros salen
+  aunque se cierre MIDOSIS. En el navegador todo sigue como antes.
+- **Hay que actualizar `Codigo.gs` y `Sensor.gs`** (versión 27). Ninguna dosis ni regla de cálculo cambió.
+
+## Novedades de la versión 26 (20261217)
+- **Se registra lo que de verdad te aplicás.** MIDOSIS recomienda con las mismas reglas de siempre; antes de confirmar, **Cambiar unidades u hora**
+  deja poner otra cantidad de RAPI o NPH. Avisa la diferencia, y en el registro y en el aviso a la familia queda cuánto había recomendado.
+  También en la segunda dosis por grasa (la segunda no cambia sola si cambiás la primera).
+- **Hora de hace un rato** (hasta 2 horas) en la misma pantalla: la espera para comer y la segunda dosis cuentan desde esa hora.
+- **Cargar uno que faltó** (DOSIS y REGISTRO): cualquier registro de los últimos 30 días, con su día y su hora. Toma la lectura del sensor de
+  esa hora, no calcula dosis y avisa si ya estaba cargado. Queda marcado "Cargado después". Una HIPO de antes no arranca ni corta ninguna cuenta.
+- **Corregir**: un solo casillero para la RAPI aplicada, y se puede cambiar también el día. La familia puede corregir, como antes.
+- **Hay que actualizar `Codigo.gs` y `Sensor.gs`** (versión 26). Con el script anterior, los registros sin glicemia esperan en el celular.
 
 ## Novedades de la versión 25 (20261216)
 - **Un comando de voz para cada registro.** El micrófono muestra Comida, Colación, Corrección, Capilar, HIPO, NPH, Segunda dosis,
@@ -158,5 +179,5 @@ Las alarmas de la app de Abbott tienen que quedar prendidas: las de MIDOSIS depe
 - **Hipoglicemia**: primera ingesta → 15 min con alarma → segunda ingesta → 15 min con alarma → control. Si la glicemia está arriba de 80 con tendencia a subir (↑ o ↗), cartel verde "¡Ya estás bien!". En el registro, la planilla y los mails las hipoglicemias van en rojo con HIPO.
 - **Colación**: qué comiste, glicemia y tendencia; queda registrada con cartel de OK.
 
-## Registro familiar (planilla de Google + mails)
-En la carpeta `registro-familiar/` está el script (`Codigo.gs`) y la guía paso a paso (`INSTRUCCIONES.md`) para guardar cada dosis en una planilla compartida de Drive y avisar por mail a la familia. Esa carpeta no hace falta subirla al hosting.
+## Registro familiar (planilla de Google)
+En la carpeta `registro-familiar/` está el script (`Codigo.gs`) y la guía paso a paso (`INSTRUCCIONES.md`) para guardar cada dosis en una planilla compartida de Drive y avisar a la familia. Esa carpeta no hace falta subirla al hosting.

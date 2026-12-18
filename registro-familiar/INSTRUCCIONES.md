@@ -1,8 +1,8 @@
-# MIDOSIS · Configurar el registro familiar (versión 25)
+# MIDOSIS · Configurar el registro familiar (versión 27)
 
-Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un mail con los datos. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
+Cada dosis confirmada en el teléfono del usuario principal se guarda en una **Planilla de Google** dentro de la carpeta compartida de Drive. Cada vez que se guarda una dosis, la familia recibe un aviso en el celular. Los demás teléfonos ven el registro en MIDOSIS en modo solo lectura.
 
-Se configura una sola vez y tarda unos 10 minutos. Hacelo desde la compu, con la cuenta de Google del usuario principal (los mails salen de esa cuenta).
+Se configura una sola vez y tarda unos 10 minutos. Hacelo desde la compu, con la cuenta de Google del usuario principal.
 
 ## 1. Crear la planilla
 1. En Google Drive, entrá a la carpeta compartida de la familia.
@@ -19,11 +19,11 @@ Se configura una sola vez y tarda unos 10 minutos. Hacelo desde la compu, con la
 
 ## 3. Crear las hojas y dar permisos
 1. En la barra de arriba del editor, elegí la función **configurar** y tocá **Ejecutar**.
-2. Google pide permisos: elegí tu cuenta → **Configuración avanzada** → **Ir a MIDOSIS (no seguro)** → **Permitir**. Ese aviso aparece siempre con scripts propios; el script es tuyo y solo toca esta planilla y el envío de mails.
-3. En la planilla aparecen dos hojas nuevas: **Registro** y **Familia**.
+2. Google pide permisos: elegí tu cuenta → **Configuración avanzada** → **Ir a MIDOSIS (no seguro)** → **Permitir**. Ese aviso aparece siempre con scripts propios; el script es tuyo y solo toca esta planilla.
+3. En la planilla aparece la hoja **Registro**.
 
-## 4. Cargar a quién le llegan los mails
-En la hoja **Familia**, una fila por persona: Nombre, Mail y **SI** en "Recibe mails". Borrá la fila de ejemplo o dejala en NO. Para sacar a alguien, poné NO.
+## 4. (Ya no hace falta)
+Desde la versión 27 MIDOSIS no manda mails. Si tenés la hoja **Familia**, no se usa más: la podés borrar.
 
 ## 5. Publicar el script
 1. En el editor: **Implementar → Nueva implementación**.
@@ -150,6 +150,24 @@ COMIDAS y los MENUS **como están en la planilla en ese momento**: lo que agregu
 La planilla consulta cada 5 minutos, y cada minuto mientras alguien tiene MIDOSIS abierta. Las lecturas quedan en la hoja **GLUCOSA**;
 las alarmas de cada celular, en la hoja **Avisos** (columna Alarmas de glucosa).
 
+## Actualizar a la versión 27 (si ya tenías el script instalado)
+Los mismos pasos de siempre. Sirve también si no llegaste a instalar las anteriores.
+1. Copiá a un costado, del `Codigo` que tenés: **las dos claves** (`CLAVE_ESCRITURA` y `CLAVE_LECTURA`), los 3 datos de Firebase, `CARPETA_FOTOS_LINK` y `CARPETA_SENSOR_LINK`.
+2. Borrá todo en `Codigo`, pegá el `Codigo.gs` nuevo y volvé a poner esos datos, iguales.
+3. Borrá todo en `Sensor` y pegá el `Sensor.gs` nuevo.
+4. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.** No hace falta ejecutar **configurar**.
+
+Nuevo en la 27: no manda más mails y agrega la columna **Día** al final de la hoja Registro (la primera vez completa también las filas que ya estaban). La hoja **Familia** ya no se usa.
+
+## Actualizar a la versión 26 (si ya tenías el script instalado)
+Los mismos pasos de siempre. Sirve también si no llegaste a instalar la 24 o la 25.
+1. Copiá a un costado, del `Codigo` que tenés: **las dos claves** (`CLAVE_ESCRITURA` y `CLAVE_LECTURA`), los 3 datos de Firebase, `CARPETA_FOTOS_LINK` y `CARPETA_SENSOR_LINK`.
+2. Borrá todo en `Codigo`, pegá el `Codigo.gs` nuevo y volvé a poner esos datos, iguales.
+3. Borrá todo en `Sensor` y pegá el `Sensor.gs` nuevo.
+4. **Implementar → Administrar implementaciones → lápiz → Nueva versión → Implementar.** No hace falta ejecutar **configurar**.
+
+Nuevo en la 26: acepta registros cargados después, con su día y su hora, y permite corregir el día.
+
 ## Actualizar a la versión 25 (si ya tenías el script instalado)
 Son los mismos pasos que para la 24, y sirve también si no llegaste a instalarla.
 1. Copiá a un costado, del `Codigo` que tenés: **las dos claves** (`CLAVE_ESCRITURA` y `CLAVE_LECTURA`), los 3 datos de Firebase, `CARPETA_FOTOS_LINK` y `CARPETA_SENSOR_LINK`.
@@ -258,7 +276,7 @@ Igual que para la versión 9 (abajo): pegá el `Codigo.gs` nuevo, volvé a poner
   - **HIPO**: cada paso de una hipoglicemia (Primera ingesta, Segunda ingesta, Ya está bien, Control: todavía no está bien). La fila queda **en rojo**. También queda en rojo cualquier registro con glicemia menor a 70.
   - **Colación**: qué comió (columna Detalle; si se armó con la tabla, también la columna Comida) y la glicemia.
   - **Cambio de dosis** y **Cambio de alimentos**: qué se cambió y quién (Juane, Mamá/Papá o Planilla).
-- **Mails:** uno por registro. Asunto tipo `MIDOSIS · Desayuno 08:15 · NPH 12 U · RAPI 5 U`. En las hipoglicemias (y glicemias menores a 70) el mail arranca con **HIPO** grande en rojo y el asunto dice `MIDOSIS · HIPO · …`. Si la glicemia es mayor a 400, el mail lo destaca. Google permite unos 100 mails por día en una cuenta común.
+- **Mails:** desde la versión 27 no se mandan.
 - **CSV:** en la planilla, Archivo → Descargar → Valores separados por comas (.csv).
 - **Lo que no se envía:** Fuera de hora con 0 U (glicemia menor a 180) no se registra. Una comida con 0 U sí se registra, para que quede qué comió.
 - **Ajustes compartidos:** cada vez que se cambian dosis, relación de carbohidratos o corrección en el celular de Juane, quedan publicados en la planilla y los celulares de la familia muestran las mismas tablas.
